@@ -1,0 +1,62 @@
+services:
+  app-dev:
+    profiles:
+      - app-in-docker
+    build:
+      context: .  
+      dockerfile: Dockerfile
+      target: development
+    environment:
+      - NODE_ENV=${NODE_ENV}
+      - APP_PORT=${APP_PORT}
+      - ROLLBAR_ACCESS_TOKEN=${ROLLBAR_ACCESS_TOKEN}
+    ports:
+      - '${APP_PORT}:${APP_PORT}'
+    volumes:
+      - .:/app
+  redis:
+    command: redis-server
+    image: redis:alpine
+    ports:
+      - '6379:6379'
+    hostname: redis
+    environment:
+      - ALLOW_EMPTY_PASSWORD=yes
+  postgres:
+    image: postgres:17-alpine
+    restart: always
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_EXPOSED_PORT? err}:5432"
+  localstack:
+    image: localstack/localstack
+    ports:
+      - "127.0.0.1:4566:4566"            # LocalStack Gateway
+      - "127.0.0.1:4510-4559:4510-4559"  # external services port range
+    expose:
+      - 4566
+    environment:
+      - DEBUG=${DEBUG}
+      - LAMBDA_EXECUTOR=${LAMBDA_EXECUTOR}
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - AWS_ACCESS_KEY_ID=root
+      - AWS_SECRET_ACCESS_KEY=secret
+      - AWS_DEFAULT_REGION=eu-central-1
+    volumes:
+      - "${LOCALSTACK_VOLUME_DIR:-./volume}:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+  temporal:
+    image: temporalio/server:1.22.0
+    entrypoint: ["temporal"]
+    ports:
+      - 18000:7233
+      - 19000:8233
+    command:
+     - server
+     - start-dev
+     - --ip=0.0.0.0
+volumes:
+  postgres:
