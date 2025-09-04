@@ -24,6 +24,10 @@ export class AppConfigService extends ConfigService {
     return this.get('NODE_ENV') === 'development';
   }
 
+  public getAppPort(): number {
+    return parseInt(this.get('APP_PORT') as string);
+  }
+
   public get getApiKey(): string {
     return this.get('API_KEY') as string;
   }

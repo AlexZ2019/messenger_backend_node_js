@@ -1,15 +1,14 @@
-import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
-import { ConfigModule, ConfigService } from '@nestjs/config'
-import {TypeOrmModule} from "@nestjs/typeorm";
+import {Module} from '@nestjs/common';
+import {AppController} from './app.controller';
+import {AppService} from './app.service';
 import {DatabaseModule} from "./database/database.module";
 import {LoggerModule} from "nestjs-pino";
 import {AppConfigService} from "./config/application/service/config.service";
+import {AppConfigModule} from "./config/config.module";
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    AppConfigModule.forRoot(),
     DatabaseModule,
     LoggerModule.forRootAsync({
       inject: [AppConfigService],
