@@ -16,7 +16,7 @@ async function bootstrap() {
   const configService = app.get(AppConfigService);
   app.use(cookieParser(configService.getCookieSecret));
 
-  app.setGlobalPrefix('api');
+  app.setGlobalPrefix('api/');
   // applyGlobalFilters(app, configService);
 
   setCors(app, configService);
