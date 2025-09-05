@@ -1,7 +1,6 @@
-import { Controller, Post, Body, Res, Get, UseGuards, Req } from '@nestjs/common';
-import { AuthService } from './auth.service';
-import { Response, Request } from 'express';
-import { AuthGuard } from '@nestjs/passport';
+import {Body, Controller, Post, Req, Res, UnauthorizedException} from '@nestjs/common';
+import {AuthService} from './auth.service';
+import {Request, Response} from 'express';
 import {ApiCookieAuth, ApiOperation, ApiResponse, ApiTags} from "@nestjs/swagger";
 import {LoginDto} from "@/auth/dto/login.dto";
 import {loginMessage} from "@/auth/models/login.model";
@@ -16,7 +15,7 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Logged in successfully' })
   async login(@Body() body: LoginDto, @Res({ passthrough: true }) res: Response): Promise<loginMessage> {
     const user = await this.authService.validateUser(body.email, body.password);
-    if (!user) return { message: 'Invalid credentials' };
+    if (!user) throw new UnauthorizedException();
 
     const tokens = await this.authService.generateTokens(user);
 

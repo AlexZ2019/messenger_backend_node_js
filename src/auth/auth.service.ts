@@ -7,7 +7,7 @@ export class AuthService {
   constructor(private jwtService: JwtService) {}
 
   async validateUser(email: string, password: string) {
-    // У реальному проєкті робимо пошук у базі
+    // TODO: add getting a user from the db
     const user = {
       id: 1,
       email: 'test',
