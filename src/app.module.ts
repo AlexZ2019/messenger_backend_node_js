@@ -5,11 +5,13 @@ import {DatabaseModule} from "./database/database.module";
 import {LoggerModule} from "nestjs-pino";
 import {AppConfigService} from "./config/application/service/config.service";
 import {AppConfigModule} from "./config/config.module";
+import {AuthModule} from "./auth/auth.module";
 
 @Module({
   imports: [
     AppConfigModule.forRoot(),
     DatabaseModule,
+    AuthModule,
     LoggerModule.forRootAsync({
       inject: [AppConfigService],
       useFactory: async (configService: AppConfigService) => ({
