@@ -14,26 +14,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Login user and set access & refresh cookies' })
   @ApiResponse({ status: 200, description: 'Logged in successfully' })
   async login(@Body() body: LoginDto, @Res({ passthrough: true }) res: Response): Promise<loginMessage> {
-    const user = await this.authService.validateUser(body.email, body.password);
-    if (!user) throw new UnauthorizedException();
-
-    const tokens = await this.authService.generateTokens(user);
-
-    res.cookie('Authentication', tokens.accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: 15 * 60 * 1000,
-    });
-
-    res.cookie('Refresh', tokens.refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
-
-    return { message: 'Logged in' };
+    return this.authService.login(body, res)
   }
 
   @Post('refresh')
