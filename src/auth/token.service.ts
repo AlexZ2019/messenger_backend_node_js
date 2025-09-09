@@ -4,10 +4,9 @@ import {InjectRepository} from "@nestjs/typeorm";
 import {RefreshToken} from "@/auth/entities/refresh-token.entity";
 import {Repository} from "typeorm";
 import {v4 as uuidv4} from "uuid";
-import {Response} from "express";
 import * as argon2 from "argon2";
-import {loginMessage} from "@/auth/models/login.model";
 import {DateTime} from "luxon";
+import {TokensModel} from "@/auth/models/tokens.model";
 
 @Injectable()
 export class TokenService {
@@ -32,7 +31,7 @@ export class TokenService {
     return { accessToken, refreshToken };
   }
 
-  async renewTokens(user): Promise<{ accessToken: string; refreshToken: string; jti: string }> {
+  async setTokens(user): Promise<TokensModel> {
     const tokens = await this.generateTokens(user);
     const hashRefreshToken = await argon2.hash(tokens.refreshToken);
     const payload = this.jwtService.verify(tokens.refreshToken, {
@@ -55,7 +54,7 @@ export class TokenService {
     return { ...tokens, jti: payload.jti };
   }
 
-  async refreshToken(refreshToken: string): Promise<loginMessage> {
+  async refreshToken(refreshToken: string): Promise<void> {
     const payload = this.jwtService.verify(refreshToken, {
       secret: process.env.JWT_REFRESH_TOKEN_SECRET,
     });
@@ -86,8 +85,13 @@ export class TokenService {
       .orUpdate(['token', 'expiresAt'], ['id'])
       .execute();
 
-    await this.renewTokens(user);
+    await this.setTokens(user);
+  }
 
-    return { message: 'Access token refreshed' };
+  async removeToken(refreshToken: string): Promise<void> {
+    const payload = this.jwtService.verify(refreshToken, {
+      secret: process.env.JWT_REFRESH_TOKEN_SECRET,
+    });
+    await this.tokenRepository.delete({ id: payload.jti });
   }
 }

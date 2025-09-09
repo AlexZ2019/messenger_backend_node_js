@@ -3,7 +3,7 @@ import {AuthService} from './auth.service';
 import {Request, Response} from 'express';
 import {ApiCookieAuth, ApiOperation, ApiResponse, ApiTags} from "@nestjs/swagger";
 import {LoginDto} from "@/auth/dto/login.dto";
-import {loginMessage} from "@/auth/models/login.model";
+import {TokensModel} from "@/auth/models/tokens.model";
 import {TokenService} from "@/auth/token.service";
 import {SetCookiesInterceptor} from "@/auth/cookies.interceptor";
 
@@ -19,7 +19,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Login user and set access & refresh cookies' })
   @ApiResponse({ status: 200, description: 'Logged in successfully' })
   @UseInterceptors(SetCookiesInterceptor)
-  async login(@Body() body: LoginDto): Promise<loginMessage> {
+  async login(@Body() body: LoginDto): Promise<TokensModel> {
     return this.authService.login(body)
   }
 
@@ -27,7 +27,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Refresh access token using refresh cookie' })
   @ApiCookieAuth('Refresh')
   @UseInterceptors(SetCookiesInterceptor)
-  async refresh(@Req() req: Request): Promise<loginMessage> {
+  async refresh(@Req() req: Request): Promise<void> {
     const refreshToken = req.cookies?.Refresh;
     return this.tokenService.refreshToken(refreshToken);
   }
@@ -35,9 +35,19 @@ export class AuthController {
   @Post('logout')
   @ApiOperation({ summary: 'Logout user and clear cookies' })
   @ApiCookieAuth('Authentication')
-  logout(@Res({ passthrough: true }) res: Response): loginMessage {
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
+    const refreshToken = req.cookies?.Refresh;
+
+    if (refreshToken) {
+      try {
+        await this.tokenService.removeToken(refreshToken);
+      } catch {
+        throw new UnauthorizedException();
+      }
+    }
+
     res.clearCookie('Authentication');
     res.clearCookie('Refresh');
-    return { message: 'Logged out' };
   }
+
 }

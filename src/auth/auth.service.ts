@@ -30,7 +30,6 @@ export class AuthService {
     const user = await this.validateUser(body.email, body.password);
     if (!user) throw new UnauthorizedException();
 
-    const tokens = await this.tokenService.renewTokens(user);
-    return { message: 'Logged in', tokens };
+    return this.tokenService.setTokens(user);
   }
 }
