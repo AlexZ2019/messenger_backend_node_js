@@ -26,11 +26,11 @@ export class AuthService {
     return result;
   }
 
-  async login(body: LoginDto, res: Response) {
+  async login(body: LoginDto) {
     const user = await this.validateUser(body.email, body.password);
     if (!user) throw new UnauthorizedException();
-    await this.tokenService.renewTokens(user, res)
 
-    return { message: 'Logged in' };
+    const tokens = await this.tokenService.renewTokens(user);
+    return { message: 'Logged in', tokens };
   }
 }

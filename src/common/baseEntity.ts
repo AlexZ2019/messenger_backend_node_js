@@ -3,7 +3,7 @@ import {CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn} from
 @Entity()
 export default class BaseEntity {
   @PrimaryGeneratedColumn("uuid")
-  id: number;
+  id: string;
 
   @CreateDateColumn({ type: "timestamp" })
   createdAt: Date;

@@ -1,10 +1,11 @@
-import {Body, Controller, Post, Req, Res, UnauthorizedException} from '@nestjs/common';
+import {Body, Controller, Post, Req, Res, UnauthorizedException, UseInterceptors} from '@nestjs/common';
 import {AuthService} from './auth.service';
 import {Request, Response} from 'express';
 import {ApiCookieAuth, ApiOperation, ApiResponse, ApiTags} from "@nestjs/swagger";
 import {LoginDto} from "@/auth/dto/login.dto";
 import {loginMessage} from "@/auth/models/login.model";
 import {TokenService} from "@/auth/token.service";
+import {SetCookiesInterceptor} from "@/auth/cookies.interceptor";
 
 @ApiTags('auth')
 @Controller('auth')
@@ -17,16 +18,18 @@ export class AuthController {
   @Post('login')
   @ApiOperation({ summary: 'Login user and set access & refresh cookies' })
   @ApiResponse({ status: 200, description: 'Logged in successfully' })
-  async login(@Body() body: LoginDto, @Res({ passthrough: true }) res: Response): Promise<loginMessage> {
-    return this.authService.login(body, res)
+  @UseInterceptors(SetCookiesInterceptor)
+  async login(@Body() body: LoginDto): Promise<loginMessage> {
+    return this.authService.login(body)
   }
 
   @Post('refresh')
   @ApiOperation({ summary: 'Refresh access token using refresh cookie' })
   @ApiCookieAuth('Refresh')
-  async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<loginMessage> {
+  @UseInterceptors(SetCookiesInterceptor)
+  async refresh(@Req() req: Request): Promise<loginMessage> {
     const refreshToken = req.cookies?.Refresh;
-    return this.tokenService.refreshToken(refreshToken, res);
+    return this.tokenService.refreshToken(refreshToken);
   }
 
   @Post('logout')

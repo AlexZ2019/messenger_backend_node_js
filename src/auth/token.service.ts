@@ -32,13 +32,13 @@ export class TokenService {
     return { accessToken, refreshToken };
   }
 
-  async renewTokens(user, res: Response): Promise<void> {
+  async renewTokens(user): Promise<{ accessToken: string; refreshToken: string; jti: string }> {
     const tokens = await this.generateTokens(user);
-    if (!tokens) throw new UnauthorizedException();
     const hashRefreshToken = await argon2.hash(tokens.refreshToken);
     const payload = this.jwtService.verify(tokens.refreshToken, {
       secret: process.env.JWT_REFRESH_TOKEN_SECRET,
     });
+
     await this.tokenRepository
       .createQueryBuilder()
       .insert()
@@ -49,27 +49,13 @@ export class TokenService {
         userId: user.id,
         expiresAt: DateTime.now().plus({ days: 7 }).toJSDate(),
       })
-      .orUpdate(
-        ['token', 'expiresAt'],
-        ['id']
-      )
+      .orUpdate(['token', 'expiresAt'], ['id'])
       .execute();
 
-    res.cookie('Authentication', tokens.accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: 15 * 60 * 1000,
-    });
-    res.cookie('Refresh', tokens.refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    return { ...tokens, jti: payload.jti };
   }
 
-  async refreshToken(refreshToken: string, res: Response): Promise<loginMessage> {
+  async refreshToken(refreshToken: string): Promise<loginMessage> {
     const payload = this.jwtService.verify(refreshToken, {
       secret: process.env.JWT_REFRESH_TOKEN_SECRET,
     });
@@ -100,7 +86,7 @@ export class TokenService {
       .orUpdate(['token', 'expiresAt'], ['id'])
       .execute();
 
-    await this.renewTokens(user, res);
+    await this.renewTokens(user);
 
     return { message: 'Access token refreshed' };
   }
