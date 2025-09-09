@@ -54,39 +54,24 @@ export class TokenService {
     return { ...tokens, jti: payload.jti };
   }
 
-  async refreshToken(refreshToken: string): Promise<void> {
+  async refreshToken(refreshToken: string): Promise<TokensModel> {
     const payload = this.jwtService.verify(refreshToken, {
       secret: process.env.JWT_REFRESH_TOKEN_SECRET,
     });
-
     const user = { id: payload.sub, email: payload.email };
-
     const savedRefreshToken = await this.tokenRepository.findOneBy({ id: payload.jti });
     if (!savedRefreshToken) throw new UnauthorizedException();
-
     if (DateTime.now() > DateTime.fromJSDate(savedRefreshToken.expiresAt)) {
       await this.tokenRepository.delete({ id: savedRefreshToken.id });
       throw new UnauthorizedException();
     }
-
     const isTokenValid = await argon2.verify(savedRefreshToken.token, refreshToken);
     if (!isTokenValid) throw new UnauthorizedException();
+    await this.tokenRepository.delete({ id: savedRefreshToken.id });
 
-    await this.tokenRepository
-      .createQueryBuilder()
-      .insert()
-      .into(RefreshToken)
-      .values({
-        id: payload.jti,
-        token: await argon2.hash(refreshToken),
-        userId: user.id,
-        expiresAt: DateTime.now().plus({ days: 7 }).toJSDate(),
-      })
-      .orUpdate(['token', 'expiresAt'], ['id'])
-      .execute();
-
-    await this.setTokens(user);
+    return this.setTokens(user);
   }
+
 
   async removeToken(refreshToken: string): Promise<void> {
     const payload = this.jwtService.verify(refreshToken, {

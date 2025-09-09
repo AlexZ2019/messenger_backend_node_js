@@ -1,6 +1,5 @@
 import {Injectable, UnauthorizedException} from '@nestjs/common';
 import * as argon2 from 'argon2';
-import {Response} from "express";
 import {LoginDto} from "@/auth/dto/login.dto";
 import {TokenService} from "@/auth/token.service";
 

@@ -11,10 +11,7 @@ import {TokenService} from "@/auth/token.service";
 @Module({
   imports: [
     PassportModule,
-    JwtModule.register({
-      secret: process.env.JWT_SECRET,
-      signOptions: { expiresIn: '1h' },
-    }),
+    JwtModule,
     TypeOrmModule.forFeature([RefreshToken]),
   ],
   providers: [AuthService, JwtStrategy, TokenService],
