@@ -27,7 +27,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Refresh access token using refresh cookie' })
   @ApiCookieAuth('Refresh')
   @UseInterceptors(SetCookiesInterceptor)
-  async refresh(@Req() req: Request): Promise<void> {
+  async refresh(@Req() req: Request): Promise<TokensModel> {
     const refreshToken = req.cookies?.Refresh;
     return this.tokenService.refreshToken(refreshToken);
   }
