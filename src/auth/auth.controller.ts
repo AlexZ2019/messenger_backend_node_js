@@ -4,11 +4,15 @@ import {Request, Response} from 'express';
 import {ApiCookieAuth, ApiOperation, ApiResponse, ApiTags} from "@nestjs/swagger";
 import {LoginDto} from "@/auth/dto/login.dto";
 import {loginMessage} from "@/auth/models/login.model";
+import {TokenService} from "@/auth/token.service";
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private tokenService: TokenService,
+  ) {}
 
   @Post('login')
   @ApiOperation({ summary: 'Login user and set access & refresh cookies' })
@@ -22,17 +26,7 @@ export class AuthController {
   @ApiCookieAuth('Refresh')
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<loginMessage> {
     const refreshToken = req.cookies?.Refresh;
-    const tokens = await this.authService.refreshToken(refreshToken);
-    if (!tokens) return { message: 'Invalid refresh token' };
-
-    res.cookie('Authentication', tokens.accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: 15 * 60 * 1000,
-    });
-
-    return { message: 'Access token refreshed' };
+    return this.tokenService.refreshToken(refreshToken, res);
   }
 
   @Post('logout')

@@ -6,6 +6,7 @@ import {PassportModule} from '@nestjs/passport';
 import {JwtStrategy} from "@/auth/auth.strategy";
 import {TypeOrmModule} from "@nestjs/typeorm";
 import {RefreshToken} from "@/auth/entities/refresh-token.entity";
+import {TokenService} from "@/auth/token.service";
 
 @Module({
   imports: [
@@ -16,7 +17,7 @@ import {RefreshToken} from "@/auth/entities/refresh-token.entity";
     }),
     TypeOrmModule.forFeature([RefreshToken]),
   ],
-  providers: [AuthService, JwtStrategy],
+  providers: [AuthService, JwtStrategy, TokenService],
   controllers: [AuthController],
   exports: [AuthService]
 })
