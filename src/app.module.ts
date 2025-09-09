@@ -10,7 +10,7 @@ import {AuthModule} from "./auth/auth.module";
 @Module({
   imports: [
     AppConfigModule.forRoot(),
-    DatabaseModule,
+    DatabaseModule.forRoot(),
     AuthModule,
     LoggerModule.forRootAsync({
       inject: [AppConfigService],

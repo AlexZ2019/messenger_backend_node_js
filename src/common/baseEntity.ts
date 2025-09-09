@@ -10,5 +10,4 @@ export default class BaseEntity {
 
   @UpdateDateColumn({ type: "timestamp" })
   updatedAt: Date;
-
 }
