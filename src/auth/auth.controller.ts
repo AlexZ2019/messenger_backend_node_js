@@ -1,4 +1,4 @@
-import {Body, Controller, Post, Req, Res, UnauthorizedException, UseInterceptors} from '@nestjs/common';
+import {Body, Controller, Post, Req, Res, UnauthorizedException, UseGuards, UseInterceptors} from '@nestjs/common';
 import {AuthService} from './auth.service';
 import {Request, Response} from 'express';
 import {ApiCookieAuth, ApiOperation, ApiResponse, ApiTags} from "@nestjs/swagger";
@@ -6,6 +6,9 @@ import {LoginDto} from "@/auth/dto/login.dto";
 import {TokensModel} from "@/auth/models/tokens.model";
 import {TokenService} from "@/auth/token.service";
 import {SetCookiesInterceptor} from "@/auth/cookies.interceptor";
+import {JwtAccessGuard} from "@/auth/guards/jwt-access.guard";
+import {JwtRefreshGuard} from "@/auth/guards/jwt-refresh.guard";
+import {RequestUser} from "@/user/decorators/request-user";
 
 @ApiTags('auth')
 @Controller('auth')
@@ -26,15 +29,16 @@ export class AuthController {
   @Post('refresh')
   @ApiOperation({ summary: 'Refresh access token using refresh cookie' })
   @ApiCookieAuth('Refresh')
+  @UseGuards(JwtRefreshGuard)
   @UseInterceptors(SetCookiesInterceptor)
-  async refresh(@Req() req: Request): Promise<TokensModel> {
-    const refreshToken = req.cookies?.Refresh;
-    return this.tokenService.refreshToken(refreshToken);
+  async refresh(@Req() req: Request, @RequestUser() user: any,): Promise<TokensModel> {
+    return this.tokenService.setTokens(user);
   }
 
   @Post('logout')
   @ApiOperation({ summary: 'Logout user and clear cookies' })
   @ApiCookieAuth('Authentication')
+  @UseGuards(JwtAccessGuard)
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
     const refreshToken = req.cookies?.Refresh;
 
