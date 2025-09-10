@@ -5,13 +5,14 @@ import {InjectRepository} from "@nestjs/typeorm";
 import {RefreshToken} from "@/auth/entities/refresh-token.entity";
 import {Repository} from "typeorm";
 import {JwtService} from "@nestjs/jwt";
+import {UserRepository} from "@/user/user.repository";
 
 @Injectable()
 export class JwtRefreshGuard implements CanActivate {
   constructor(
     @InjectRepository(RefreshToken) private readonly tokenRepository: Repository<RefreshToken>,
     private jwtService: JwtService,
-    // private readonly userRepository: UserRepository,
+    private readonly userRepository: UserRepository,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -49,14 +50,14 @@ export class JwtRefreshGuard implements CanActivate {
       throw new UnauthorizedException('Expired token');
     }
 
-    // const account = await this.userRepository.findOneByIdWithRoleJoin(
-    //   refreshToken.sub,
-    // );
+    const account = await this.userRepository.getUserById(
+      refreshToken.sub,
+    );
 
-    // if (!account) throw new UnauthorizedException('Invalid token');
+    if (!account) throw new UnauthorizedException('Invalid token');
 
-    req.user = user;
-    //TODO: add user
+    req.user = account;
+
     return true;
   }
 }

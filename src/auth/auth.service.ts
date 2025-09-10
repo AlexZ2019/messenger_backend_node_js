@@ -2,32 +2,29 @@ import {Injectable, UnauthorizedException} from '@nestjs/common';
 import * as argon2 from 'argon2';
 import {LoginDto} from "@/auth/dto/login.dto";
 import {TokenService} from "@/auth/token.service";
+import {UserService} from "@/user/user.service";
+import {TokensTypes} from "@/auth/types/tokens.types";
 
 @Injectable()
 export class AuthService {
   constructor(
    private tokenService: TokenService,
+   private userService: UserService,
   ) {
   }
 
   async validateUser(email: string, password: string) {
-    // TODO: add getting a user from the db
-    const user = {
-      id: "1",
-      email: 'test',
-      passwordHash: await argon2.hash('password'),
-    };
-
-    const isValid = await argon2.verify(user.passwordHash, password);
-    if (!isValid) return null;
+    const user = await this.userService.getUserByEmail(email);
+    if (!user || !(await argon2.verify(user.passwordHash, password))) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
 
     const { passwordHash, ...result } = user;
     return result;
   }
 
-  async login(body: LoginDto) {
+  async login(body: LoginDto): Promise<TokensTypes> {
     const user = await this.validateUser(body.email, body.password);
-    if (!user) throw new UnauthorizedException();
 
     return this.tokenService.setTokens(user);
   }

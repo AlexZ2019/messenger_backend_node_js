@@ -6,6 +6,7 @@ import {LoggerModule} from "nestjs-pino";
 import {AppConfigService} from "./config/application/service/config.service";
 import {AppConfigModule} from "./config/config.module";
 import {AuthModule} from "./auth/auth.module";
+import {UserModule} from "@/user/user.module";
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import {AuthModule} from "./auth/auth.module";
         },
       }),
     }),
+    UserModule
   ],
   controllers: [AppController],
   providers: [AppService],

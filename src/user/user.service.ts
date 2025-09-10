@@ -1,0 +1,45 @@
+import {ConflictException, Injectable, NotFoundException} from '@nestjs/common';
+import {UserRepository} from "@/user/user.repository";
+import {User} from "@/user/entities/user.entity";
+import {CreateUser} from "@/user/types/create-user.types";
+import * as argon2 from 'argon2';
+import {PasswordlessUser} from "@/user/types/passwordless-user.types";
+
+@Injectable()
+export class UserService {
+  constructor(
+    private readonly userRepository: UserRepository,
+  ) {}
+
+  async getUserById(id: string): Promise<User> {
+    return this.userRepository.getUserById(id)
+  }
+
+  async getUserByEmail(email: string): Promise<User> {
+    return this.userRepository.getUserByEmail(email)
+  }
+
+  async createUser(user: CreateUser): Promise<void> {
+    const existedUser = await this.userRepository.getUserByEmail(user.email);
+    if (existedUser) throw new ConflictException("User already exists");
+    const passwordHash = await argon2.hash(user.password);
+    await this.userRepository.save({
+      email: user.email,
+      passwordHash,
+      firstName: user.firstName,
+      lastname: user.lastname
+    })
+  }
+
+  async updateUser(user: PasswordlessUser): Promise<void> {
+    const existedUser = await this.userRepository.getUserById(user.id);
+    if (!existedUser) throw new NotFoundException("User does not exists");
+    await this.userRepository.update({ id: existedUser.id }, user);
+  }
+
+  async deleteUser(id: string): Promise<void> {
+    const existedUser = await this.userRepository.getUserById(id);
+    if (!existedUser) throw new NotFoundException("User does not exists");
+    await this.userRepository.delete({ id: existedUser.id });
+  }
+}

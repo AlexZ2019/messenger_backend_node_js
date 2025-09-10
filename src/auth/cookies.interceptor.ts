@@ -4,7 +4,7 @@ import { Response } from 'express';
 
 @Injectable()
 export class SetCookiesInterceptor implements NestInterceptor {
-  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+  intercept(context: ExecutionContext, next: CallHandler): Observable<void> {
     const ctx = context.switchToHttp();
     const res = ctx.getResponse<Response>();
 

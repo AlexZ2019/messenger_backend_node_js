@@ -7,6 +7,8 @@ import {JwtStrategy} from "@/auth/strategies/jwt-access.strategy";
 import {TypeOrmModule} from "@nestjs/typeorm";
 import {RefreshToken} from "@/auth/entities/refresh-token.entity";
 import {TokenService} from "@/auth/token.service";
+import {UserRepository} from "@/user/user.repository";
+import {UserService} from "@/user/user.service";
 
 @Module({
   imports: [
@@ -14,7 +16,7 @@ import {TokenService} from "@/auth/token.service";
     JwtModule,
     TypeOrmModule.forFeature([RefreshToken]),
   ],
-  providers: [AuthService, JwtStrategy, TokenService],
+  providers: [AuthService, JwtStrategy, TokenService, UserRepository, UserService],
   controllers: [AuthController],
   exports: [AuthService]
 })
