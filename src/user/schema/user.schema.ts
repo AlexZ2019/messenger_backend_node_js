@@ -22,7 +22,6 @@ export const UserSchema = Joi.object({
   firstname: Joi.string()
     .min(1)
     .max(50)
-    .required()
     .messages({
       'string.empty': 'First name cannot be empty',
       'string.min': 'First name must be at least 1 character',
@@ -33,7 +32,6 @@ export const UserSchema = Joi.object({
   lastname: Joi.string()
     .min(1)
     .max(50)
-    .required()
     .messages({
       'string.empty': 'Last name cannot be empty',
       'string.min': 'Last name must be at least 1 character',
