@@ -14,7 +14,7 @@ export const dataSourceOptions: DataSourceOptions & SeederOptions = {
   password: process.env.POSTGRES_PASSWORD,
   database: process.env.POSTGRES_DB_NAME,
   url: process.env.MIGRATIONS_URL,
-  entities: [__dirname + '/../**/*.entity.{js,ts}'],
+  entities: [__dirname + '/../**/entities/*.entity.{js,ts}'],
   migrations: [__dirname + '/migrations/*{.ts,.js}'],
   migrationsTableName: 'typeorm_migrations',
   seeds,
