@@ -10,6 +10,8 @@ import {JwtAccessGuard} from "@/auth/guards/jwt-access.guard";
 import {JwtRefreshGuard} from "@/auth/guards/jwt-refresh.guard";
 import {RequestUser} from "@/user/decorators/request-user";
 import {PasswordlessUser} from "@/user/types/passwordless-user.types";
+import {JoiValidationPipe} from "@/common/pipes/joi-validation.pipe";
+import {LoginSchema} from "@/auth/schema/login.schema";
 
 @ApiTags('auth')
 @Controller('auth')
@@ -23,7 +25,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Login user and set access & refresh cookies' })
   @ApiResponse({ status: 200, description: 'Logged in successfully' })
   @UseInterceptors(SetCookiesInterceptor)
-  async login(@Body() body: LoginDto,  @Req() req: Request): Promise<void> {
+  async login(@Body(new JoiValidationPipe(LoginSchema)) body: LoginDto,  @Req() req: Request): Promise<void> {
     (req as any).tokens = await this.authService.login(body);
   }
 
