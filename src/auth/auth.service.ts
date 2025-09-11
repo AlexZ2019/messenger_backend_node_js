@@ -26,6 +26,11 @@ export class AuthService {
   async login(body: LoginDto): Promise<TokensType> {
     const user = await this.validateUser(body.email, body.password);
 
-    return this.tokenService.setTokens(user);
+    return this.tokenService.setTokens({
+      ...user,
+      userAgent: body.userAgent,
+      deviceId: body.deviceId,
+      ip: body.ip
+    });
   }
 }

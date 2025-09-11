@@ -25,7 +25,13 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Logged in successfully' })
   @UseInterceptors(SetCookiesInterceptor)
   async login(@Body(new JoiValidationPipe(LoginSchema)) body: LoginDto,  @Req() req: Request): Promise<void> {
-    (req as any).tokens = await this.authService.login(body);
+    const userAgent = req.headers['user-agent'];
+    const ip = req.headers['x-forwarded-for'] || req.ip;
+    (req as any).tokens = await this.authService.login({
+      ...body,
+      userAgent: req.headers['user-agent'],
+      ip: req.headers['x-forwarded-for'] || req.ip
+    });
   }
 
   @Post('refresh')
@@ -34,7 +40,11 @@ export class AuthController {
   @UseGuards(JwtRefreshGuard)
   @UseInterceptors(SetCookiesInterceptor)
   async refresh(@RequestUser() user: PasswordlessUser, @Req() req: Request): Promise<void> {
-    (req as any).tokens = await this.tokenService.setTokens(user);
+    (req as any).tokens = await this.tokenService.setTokens({
+      ...user,
+      userAgent: req.headers['user-agent'],
+      ip: req.headers['x-forwarded-for'] || req.ip
+    });
   }
 
   @Post('logout')

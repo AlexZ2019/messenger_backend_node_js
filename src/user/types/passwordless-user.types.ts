@@ -8,3 +8,9 @@ export type PasswordlessUser = Pick<
   | 'firstname'
   | 'lastname'
 >;
+
+export type PasswordlessUserWithDevice = PasswordlessUser & {
+  deviceId?: string;
+  userAgent?: string;
+  ip?: string | string[];
+};

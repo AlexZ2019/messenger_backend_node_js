@@ -25,8 +25,6 @@ export class JwtRefreshGuard implements CanActivate {
       secret: process.env.JWT_REFRESH_TOKEN_SECRET,
     });
 
-    const user = { id: payload.sub, email: payload.email };
-
     const storedRefreshToken =
       await this.tokenRepository.findOneBy({ id: payload.jti });
 

@@ -7,7 +7,7 @@ import {v4 as uuidv4} from "uuid";
 import * as argon2 from "argon2";
 import {DateTime} from "luxon";
 import {TokensType} from "@/auth/types/tokensType";
-import {PasswordlessUser} from "@/user/types/passwordless-user.types";
+import {PasswordlessUser, PasswordlessUserWithDevice} from "@/user/types/passwordless-user.types";
 
 @Injectable()
 export class TokenService {
@@ -32,13 +32,12 @@ export class TokenService {
     return { accessToken, refreshToken };
   }
 
-  async setTokens(user: PasswordlessUser): Promise<TokensType> {
+  async setTokens(user: PasswordlessUserWithDevice): Promise<TokensType> {
     const tokens = await this.generateTokens(user);
     const hashRefreshToken = await argon2.hash(tokens.refreshToken);
     const payload = this.jwtService.verify(tokens.refreshToken, {
       secret: process.env.JWT_REFRESH_TOKEN_SECRET,
     });
-
     await this.tokenRepository
       .createQueryBuilder()
       .insert()
@@ -47,9 +46,15 @@ export class TokenService {
         id: payload.jti,
         token: hashRefreshToken,
         userId: user.id,
+        deviceId: user.deviceId,
+        userAgent: user.userAgent,
+        ip: Array.isArray(user.ip) ? user.ip.join(", ") : user.ip,
         expiresAt: DateTime.now().plus({ days: 7 }).toJSDate(),
       })
-      .orUpdate(['token', 'expiresAt'], ['id'])
+      .orUpdate(
+        ['token', 'expiresAt', 'updatedAt'],
+        ['userId', 'deviceId']
+      )
       .execute();
 
     return { ...tokens, jti: payload.jti };

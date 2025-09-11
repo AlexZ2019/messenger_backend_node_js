@@ -13,6 +13,15 @@ export class RefreshToken extends BaseEntity {
   @Column()
   userId: string;
 
+  @Column()
+  userAgent: string;
+
+  @Column()
+  ip: string;
+
+  @Column()
+  deviceId: string;
+
   @ManyToOne(() => User, (user) => user.refreshTokens, { onDelete: "CASCADE" })
   @JoinColumn({ name: "userId" })
   user: User;

@@ -14,4 +14,10 @@ export class LoginDto {
     example: 'koI3-$ver7y#kaU',
   })
   password: string;
+
+  userAgent?: string;
+
+  ip?: string | string[];
+
+  deviceId?: string;
 }
