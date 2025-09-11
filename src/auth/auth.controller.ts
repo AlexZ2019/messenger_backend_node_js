@@ -3,7 +3,7 @@ import {AuthService} from './auth.service';
 import {Request, Response} from 'express';
 import {ApiCookieAuth, ApiOperation, ApiResponse, ApiTags} from "@nestjs/swagger";
 import {LoginDto} from "@/auth/dto/login.dto";
-import {TokensTypes} from "@/auth/types/tokens.types";
+import {TokensType} from "@/auth/types/tokensType";
 import {TokenService} from "@/auth/token.service";
 import {SetCookiesInterceptor} from "@/auth/cookies.interceptor";
 import {JwtAccessGuard} from "@/auth/guards/jwt-access.guard";
@@ -23,8 +23,8 @@ export class AuthController {
   @ApiOperation({ summary: 'Login user and set access & refresh cookies' })
   @ApiResponse({ status: 200, description: 'Logged in successfully' })
   @UseInterceptors(SetCookiesInterceptor)
-  async login(@Body() body: LoginDto): Promise<TokensTypes> {
-    return this.authService.login(body)
+  async login(@Body() body: LoginDto,  @Req() req: Request): Promise<void> {
+    (req as any).tokens = await this.authService.login(body);
   }
 
   @Post('refresh')
@@ -32,7 +32,7 @@ export class AuthController {
   @ApiCookieAuth('Refresh')
   @UseGuards(JwtRefreshGuard)
   @UseInterceptors(SetCookiesInterceptor)
-  async refresh(@RequestUser() user: PasswordlessUser,): Promise<TokensTypes> {
+  async refresh(@RequestUser() user: PasswordlessUser,): Promise<TokensType> {
     return this.tokenService.setTokens(user);
   }
 

@@ -5,6 +5,7 @@ import {Injectable} from '@nestjs/common';
 import {SeederConstructor} from 'typeorm-extension';
 import {TypeOrmModuleOptions} from '@nestjs/typeorm';
 import {seeds} from "../../../database/seeds";
+
 // import {prodSeeds} from '../../../core/database/seeds';
 
 type TokenSettings = {
@@ -12,7 +13,7 @@ type TokenSettings = {
   secret?: string;
   issuer: string;
   expirationHours: string;
-  algorithm: Algorithm;
+  algorithm: any;
 };
 
 @Injectable()
@@ -95,7 +96,7 @@ export class AppConfigService extends ConfigService {
       secretOrKey: this.get('JWT_SECRET_KEY'),
       issuer: this.get('JWT_ISSUER') as string,
       expirationHours: this.get('JWT_TOKEN_TTL') as string,
-      algorithm: this.get('JWT_ALGORITHM') as Algorithm,
+      algorithm: this.get('JWT_ALGORITHM') as any,
     };
   }
 
@@ -104,7 +105,7 @@ export class AppConfigService extends ConfigService {
       secret: this.get('JWT_REFRESH_TOKEN_SECRET'),
       issuer: this.get('JWT_ISSUER') as string,
       expirationHours: this.get('JWT_REFRESH_TOKEN_TTL') as string,
-      algorithm: this.get('JWT_ALGORITHM') as Algorithm,
+      algorithm: this.get('JWT_ALGORITHM') as any,
     };
   }
 
@@ -115,7 +116,7 @@ export class AppConfigService extends ConfigService {
       host: this.get('POSTGRES_HOST'),
       port: this.get('POSTGRES_PORT'),
       url: this.get('DATABASE_URL'),
-      entities: [__dirname + '/../../**/*.entity.{js,ts}'],
+      entities: [ 'dist/**/*.entity.js' ],
       migrations: [__dirname + '/../../../dist/**/database/migrations/*.{js,ts}'],
       migrationsTableName: 'typeorm_migrations',
       seeds,
