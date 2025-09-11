@@ -32,8 +32,8 @@ export class AuthController {
   @ApiCookieAuth('Refresh')
   @UseGuards(JwtRefreshGuard)
   @UseInterceptors(SetCookiesInterceptor)
-  async refresh(@RequestUser() user: PasswordlessUser,): Promise<TokensType> {
-    return this.tokenService.setTokens(user);
+  async refresh(@RequestUser() user: PasswordlessUser, @Req() req: Request): Promise<void> {
+    (req as any).tokens = await this.tokenService.setTokens(user);
   }
 
   @Post('logout')

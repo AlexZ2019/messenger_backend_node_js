@@ -51,7 +51,7 @@ export class JwtRefreshGuard implements CanActivate {
     }
 
     const account = await this.userRepository.getUserById(
-      refreshToken.sub,
+      payload.sub,
     );
 
     if (!account) throw new UnauthorizedException('Invalid token');
