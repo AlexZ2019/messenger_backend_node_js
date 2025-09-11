@@ -1,5 +1,5 @@
 export type CreateUser = {
-  firstName: string
+  firstname: string
   lastname: string,
   email: string,
   password: string,

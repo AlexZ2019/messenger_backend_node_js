@@ -26,7 +26,7 @@ export class UserService {
     await this.userRepository.save({
       email: user.email,
       passwordHash,
-      firstName: user.firstName,
+      firstname: user.firstname,
       lastname: user.lastname
     })
   }

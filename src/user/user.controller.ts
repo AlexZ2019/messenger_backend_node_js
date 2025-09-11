@@ -4,7 +4,7 @@ import {JwtAccessGuard} from "@/auth/guards/jwt-access.guard";
 import {UserService} from "@/user/user.service";
 import {PasswordlessUser} from "@/user/types/passwordless-user.types";
 import {RequestUser} from "@/user/decorators/request-user";
-import {LoginSchema} from "@/user/schema/login.schema";
+import {CreateUserSchema} from "@/user/schema/create-user.schema";
 import {JoiValidationPipe} from "@/common/pipes/joi-validation.pipe";
 import {CreateUser} from "@/user/types/create-user.types";
 import {UserSchema} from "@/user/schema/user.schema";
@@ -31,7 +31,7 @@ export class UserController {
   @Post()
   @ApiOperation({ summary: 'Create a new user' })
   @ApiOkResponse()
-  async createUser(@Body(new JoiValidationPipe(LoginSchema)) body: CreateUser): Promise<void> {
+  async createUser(@Body(new JoiValidationPipe(CreateUserSchema)) body: CreateUser): Promise<void> {
     await this.userService.createUser(body)
   }
 
