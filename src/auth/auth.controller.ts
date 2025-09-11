@@ -3,7 +3,6 @@ import {AuthService} from './auth.service';
 import {Request, Response} from 'express';
 import {ApiCookieAuth, ApiOperation, ApiResponse, ApiTags} from "@nestjs/swagger";
 import {LoginDto} from "@/auth/dto/login.dto";
-import {TokensType} from "@/auth/types/tokensType";
 import {TokenService} from "@/auth/token.service";
 import {SetCookiesInterceptor} from "@/auth/cookies.interceptor";
 import {JwtAccessGuard} from "@/auth/guards/jwt-access.guard";
