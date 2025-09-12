@@ -25,6 +25,8 @@ export class AuthController {
   @Post('login')
   @ApiOperation({ summary: 'Login user and set access & refresh cookies' })
   @ApiResponse({ status: 200, description: 'Logged in successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
   @UseInterceptors(SetCookiesInterceptor)
   async login(@Body(new JoiValidationPipe(LoginSchema)) body: LoginDto,
               @Req() req: CustomRequest,
@@ -59,11 +61,7 @@ export class AuthController {
     const refreshToken = req.cookies?.Refresh;
 
     if (refreshToken) {
-      try {
-        await this.tokenService.removeToken(refreshToken);
-      } catch {
-        throw new UnauthorizedException();
-      }
+      await this.tokenService.removeToken(refreshToken);
     }
 
     res.clearCookie('Authentication');
