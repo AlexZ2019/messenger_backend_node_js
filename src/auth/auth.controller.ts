@@ -11,6 +11,7 @@ import {RequestUser} from "@/user/decorators/request-user";
 import {PasswordlessUser} from "@/user/types/passwordless-user.types";
 import {JoiValidationPipe} from "@/common/pipes/joi-validation.pipe";
 import {LoginSchema} from "@/auth/schema/login.schema";
+import {RequestMeta} from "@/auth/decorators/request-meta.decorator";
 
 @ApiTags('auth')
 @Controller('auth')
@@ -24,13 +25,15 @@ export class AuthController {
   @ApiOperation({ summary: 'Login user and set access & refresh cookies' })
   @ApiResponse({ status: 200, description: 'Logged in successfully' })
   @UseInterceptors(SetCookiesInterceptor)
-  async login(@Body(new JoiValidationPipe(LoginSchema)) body: LoginDto,  @Req() req: Request): Promise<void> {
+  async login(@Body(new JoiValidationPipe(LoginSchema)) body: LoginDto,
+              @Req() req: Request,
+              @RequestMeta() meta: { ip: string; userAgent: string },
+  ): Promise<void> {
     const userAgent = req.headers['user-agent'];
     const ip = req.headers['x-forwarded-for'] || req.ip;
     (req as any).tokens = await this.authService.login({
       ...body,
-      userAgent: req.headers['user-agent'],
-      ip: req.headers['x-forwarded-for'] || req.ip
+      ...meta
     });
   }
 
@@ -39,11 +42,13 @@ export class AuthController {
   @ApiCookieAuth('Refresh')
   @UseGuards(JwtRefreshGuard)
   @UseInterceptors(SetCookiesInterceptor)
-  async refresh(@RequestUser() user: PasswordlessUser, @Req() req: Request): Promise<void> {
+  async refresh(@RequestUser() user: PasswordlessUser,
+                @Req() req: Request,
+                @RequestMeta() meta: { ip: string; userAgent: string },
+  ): Promise<void> {
     (req as any).tokens = await this.tokenService.setTokens({
       ...user,
-      userAgent: req.headers['user-agent'],
-      ip: req.headers['x-forwarded-for'] || req.ip
+      ...meta
     });
   }
 
