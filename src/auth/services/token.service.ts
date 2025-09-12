@@ -6,7 +6,7 @@ import {Repository} from "typeorm";
 import {v4 as uuidv4} from "uuid";
 import * as argon2 from "argon2";
 import {DateTime} from "luxon";
-import {TokensTypes} from "@/auth/types/tokens.types";
+import {Tokens} from "@/auth/types/tokens";
 import {PasswordlessUser, PasswordlessUserWithDevice} from "@/user/types/passwordless-user.types";
 
 @Injectable()
@@ -32,7 +32,7 @@ export class TokenService {
     return { accessToken, refreshToken };
   }
 
-  async setTokens(user: PasswordlessUserWithDevice): Promise<TokensTypes> {
+  async setTokens(user: PasswordlessUserWithDevice): Promise<Tokens> {
     const tokens = await this.generateTokens(user);
     const hashRefreshToken = await argon2.hash(tokens.refreshToken);
     const payload = this.jwtService.verify(tokens.refreshToken, {

@@ -1,14 +1,15 @@
 import {Module} from '@nestjs/common';
 import {JwtModule} from '@nestjs/jwt';
-import {AuthService} from './auth.service';
+import {AuthService} from './services/auth.service';
 import {AuthController} from './auth.controller';
 import {PassportModule} from '@nestjs/passport';
 import {JwtStrategy} from "@/auth/strategies/jwt-access.strategy";
 import {TypeOrmModule} from "@nestjs/typeorm";
 import {RefreshToken} from "@/auth/entities/refresh-token.entity";
-import {TokenService} from "@/auth/token.service";
+import {TokenService} from "@/auth/services/token.service";
 import {UserRepository} from "@/user/user.repository";
 import {UserService} from "@/user/user.service";
+import {CookiesService} from "@/auth/services/cookies.service";
 
 @Module({
   imports: [
@@ -16,7 +17,14 @@ import {UserService} from "@/user/user.service";
     JwtModule,
     TypeOrmModule.forFeature([RefreshToken]),
   ],
-  providers: [AuthService, JwtStrategy, TokenService, UserRepository, UserService],
+  providers: [
+    AuthService,
+    JwtStrategy,
+    TokenService,
+    UserRepository,
+    UserService,
+    CookiesService
+  ],
   controllers: [AuthController],
   exports: [AuthService]
 })

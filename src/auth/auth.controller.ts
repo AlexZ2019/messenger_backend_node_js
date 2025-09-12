@@ -1,10 +1,10 @@
 import {Body, Controller, Post, Req, Res, UnauthorizedException, UseGuards, UseInterceptors} from '@nestjs/common';
-import {AuthService} from './auth.service';
+import {AuthService} from './services/auth.service';
 import {Request, Response} from 'express';
 import {ApiCookieAuth, ApiOperation, ApiResponse, ApiTags} from "@nestjs/swagger";
 import {LoginDto} from "@/auth/dto/login.dto";
-import {TokenService} from "@/auth/token.service";
-import {SetCookiesInterceptor} from "@/auth/cookies.interceptor";
+import {TokenService} from "@/auth/services/token.service";
+import {SetCookiesInterceptor} from "@/auth/interceptors/cookies.interceptor";
 import {JwtAccessGuard} from "@/auth/guards/jwt-access.guard";
 import {JwtRefreshGuard} from "@/auth/guards/jwt-refresh.guard";
 import {RequestUser} from "@/user/decorators/request-user";
@@ -13,13 +13,15 @@ import {JoiValidationPipe} from "@/common/pipes/joi-validation.pipe";
 import {LoginSchema} from "@/auth/schema/login.schema";
 import {RequestMeta} from "@/auth/decorators/request-meta.decorator";
 import {CustomRequest} from "@/auth/types/request";
+import {CookiesService} from "@/auth/services/cookies.service";
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(
-    private authService: AuthService,
-    private tokenService: TokenService,
+    private readonly authService: AuthService,
+    private readonly tokenService: TokenService,
+    private readonly cookiesService: CookiesService,
   ) {}
 
   @Post('login')
@@ -64,8 +66,7 @@ export class AuthController {
       await this.tokenService.removeToken(refreshToken);
     }
 
-    res.clearCookie('Authentication');
-    res.clearCookie('Refresh');
+    this.cookiesService.clearAuthCookies(res);
   }
 
 }
