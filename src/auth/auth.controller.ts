@@ -49,7 +49,7 @@ export class AuthController {
                 @Req() req: CustomRequest,
                 @RequestMeta() meta: ClientMeta,
   ): Promise<void> {
-    req.tokens = await this.tokenService.setTokens({
+    req.tokens = await this.tokenService.checkSessionCountAndSetTokens({
       ...user,
       ...meta
     });

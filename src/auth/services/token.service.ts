@@ -32,7 +32,21 @@ export class TokenService {
     return { accessToken, refreshToken };
   }
 
-  async setTokens(user: PasswordlessUserWithDevice): Promise<Tokens> {
+  async checkSessionCount(userId: string) {
+    const maxSessions = 5;
+    const activeTokens = await this.tokenRepository.find({
+      where: { userId },
+      order: { createdAt: 'ASC' },
+    });
+
+    if (activeTokens.length >= maxSessions) {
+      const tokensToRemove = activeTokens.slice(0, activeTokens.length - (maxSessions - 1));
+      await this.tokenRepository.remove(tokensToRemove);
+    }
+  }
+
+  async checkSessionCountAndSetTokens(user: PasswordlessUserWithDevice): Promise<Tokens> {
+    await this.checkSessionCount(user.id);
     const tokens = await this.generateTokens(user);
     const hashRefreshToken = await argon2.hash(tokens.refreshToken);
     const payload = this.jwtService.verify(tokens.refreshToken, {

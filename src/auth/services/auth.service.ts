@@ -26,7 +26,7 @@ export class AuthService {
   async login(body: LoginDto): Promise<Tokens> {
     const user = await this.validateUser(body.email, body.password);
 
-    return this.tokenService.setTokens({
+    return this.tokenService.checkSessionCountAndSetTokens({
       ...user,
       userAgent: body.userAgent,
       deviceId: body.deviceId,
