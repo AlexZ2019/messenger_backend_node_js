@@ -12,6 +12,7 @@ import {PasswordlessUser} from "@/user/types/passwordless-user.types";
 import {JoiValidationPipe} from "@/common/pipes/joi-validation.pipe";
 import {LoginSchema} from "@/auth/schema/login.schema";
 import {RequestMeta} from "@/auth/decorators/request-meta.decorator";
+import {CustomRequest} from "@/auth/types/request";
 
 @ApiTags('auth')
 @Controller('auth')
@@ -26,12 +27,10 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Logged in successfully' })
   @UseInterceptors(SetCookiesInterceptor)
   async login(@Body(new JoiValidationPipe(LoginSchema)) body: LoginDto,
-              @Req() req: Request,
-              @RequestMeta() meta: { ip: string; userAgent: string },
+              @Req() req: CustomRequest,
+              @RequestMeta() meta: ClientMeta,
   ): Promise<void> {
-    const userAgent = req.headers['user-agent'];
-    const ip = req.headers['x-forwarded-for'] || req.ip;
-    (req as any).tokens = await this.authService.login({
+    req.tokens = await this.authService.login({
       ...body,
       ...meta
     });
@@ -43,10 +42,10 @@ export class AuthController {
   @UseGuards(JwtRefreshGuard)
   @UseInterceptors(SetCookiesInterceptor)
   async refresh(@RequestUser() user: PasswordlessUser,
-                @Req() req: Request,
-                @RequestMeta() meta: { ip: string; userAgent: string },
+                @Req() req: CustomRequest,
+                @RequestMeta() meta: ClientMeta,
   ): Promise<void> {
-    (req as any).tokens = await this.tokenService.setTokens({
+    req.tokens = await this.tokenService.setTokens({
       ...user,
       ...meta
     });

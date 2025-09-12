@@ -1,0 +1,1 @@
+type ClientMeta = { ip: string; userAgent: string }
