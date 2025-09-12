@@ -2,12 +2,13 @@ import {Injectable, UnauthorizedException} from "@nestjs/common";
 import {JwtService} from "@nestjs/jwt";
 import {InjectRepository} from "@nestjs/typeorm";
 import {RefreshToken} from "@/auth/entities/refresh-token.entity";
-import {Repository} from "typeorm";
+import {LessThan, Repository} from "typeorm";
 import {v4 as uuidv4} from "uuid";
 import * as argon2 from "argon2";
 import {DateTime} from "luxon";
 import {Tokens} from "@/auth/types/tokens";
 import {PasswordlessUser, PasswordlessUserWithDevice} from "@/user/types/passwordless-user.types";
+import {Cron, CronExpression} from "@nestjs/schedule";
 
 @Injectable()
 export class TokenService {
@@ -79,5 +80,14 @@ export class TokenService {
       secret: process.env.JWT_REFRESH_TOKEN_SECRET,
     });
     await this.tokenRepository.delete({ id: payload.jti });
+  }
+
+  @Cron('0 0 1 * * 1') // Every Monday at 1 AM
+  async clearExpiredTokens() {
+    const now = new Date();
+
+    await this.tokenRepository.delete({
+      expiresAt: LessThan(now),
+    });
   }
 }
