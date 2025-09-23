@@ -4,7 +4,7 @@ import {
   Injectable,
   NestInterceptor,
 } from '@nestjs/common';
-import { Observable } from 'rxjs';
+import {finalize, Observable} from 'rxjs';
 import {CookiesService} from "@/auth/services/cookies.service";
 
 @Injectable()
@@ -16,12 +16,12 @@ export class SetCookiesInterceptor implements NestInterceptor {
     const req = ctx.getRequest();
     const res = ctx.getResponse();
 
-    return next.handle().pipe({
-      finalize: () => {
+    return next.handle().pipe(
+      finalize(() => {
         if (req.tokens) {
           this.cookiesService.setAuthCookies(res, req.tokens);
         }
-      },
-    } as any);
+      })
+    );
   }
 }

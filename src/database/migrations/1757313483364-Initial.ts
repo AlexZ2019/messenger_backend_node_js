@@ -69,6 +69,21 @@ export class Initial1757313483364 implements MigrationInterface {
                       isNullable: false,
                   },
                   {
+                      name: "deviceId",
+                      type: "varchar",
+                      isNullable: true,
+                  },
+                  {
+                      name: "userAgent",
+                      type: "varchar",
+                      isNullable: true,
+                  },
+                  {
+                      name: "ip",
+                      type: "varchar",
+                      isNullable: true,
+                  },
+                  {
                       name: "token",
                       type: "varchar",
                       isUnique: true,
@@ -87,6 +102,13 @@ export class Initial1757313483364 implements MigrationInterface {
                       name: "updatedAt",
                       type: "timestamp",
                       default: "now()",
+                      onUpdate: "CURRENT_TIMESTAMP",
+                  },
+              ],
+              uniques: [
+                  {
+                      name: "UQ_refresh_tokens_user_device",
+                      columnNames: ["userId", "deviceId"],
                   },
               ],
           }),
