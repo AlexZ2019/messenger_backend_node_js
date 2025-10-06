@@ -7,7 +7,7 @@ import {TokenService} from "@/auth/services/token.service";
 import {SetCookiesInterceptor} from "@/auth/interceptors/cookies.interceptor";
 import {JwtAccessGuard} from "@/auth/guards/jwt-access.guard";
 import {JwtRefreshGuard} from "@/auth/guards/jwt-refresh.guard";
-import {RequestUser} from "@/user/decorators/request-user";
+import {RequestUser} from "@/user/decorators/request.user";
 import {PasswordlessUser} from "@/user/types/passwordless-user.types";
 import {JoiValidationPipe} from "@/common/pipes/joi-validation.pipe";
 import {LoginSchema} from "@/auth/schema/login.schema";

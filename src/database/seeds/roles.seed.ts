@@ -1,13 +1,13 @@
 import { DataSource } from 'typeorm';
-import {Role} from "@/user/entities/role.entity";
+import {PossibleRolesEnum, Role} from "@/user/entities/role.entity";
 
 export default class RoleSeeder {
   public async run(dataSource: DataSource): Promise<void> {
     const roleRepository = dataSource.getRepository(Role);
 
     const roles = [
-      { name: 'user' },
-      { name: 'admin' },
+      { name: PossibleRolesEnum["user"] },
+      { name: PossibleRolesEnum["admin"] },
     ];
 
     for (const role of roles) {

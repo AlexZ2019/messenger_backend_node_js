@@ -3,7 +3,7 @@ import {ApiCookieAuth, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResp
 import {JwtAccessGuard} from "@/auth/guards/jwt-access.guard";
 import {UserService} from "@/user/user.service";
 import {PasswordlessUser} from "@/user/types/passwordless-user.types";
-import {RequestUser} from "@/user/decorators/request-user";
+import {RequestUser} from "@/user/decorators/request.user";
 import {CreateUserSchema} from "@/user/schema/create-user.schema";
 import {JoiValidationPipe} from "@/common/pipes/joi-validation.pipe";
 import {CreateUser} from "@/user/types/create-user.types";
@@ -24,7 +24,7 @@ export class UserController {
       'Unathorized - Will occurr, when a user is not logged in. I.e., valid cookies are missing',
   })
   @UseGuards(JwtAccessGuard)
-  async getUSer(@RequestUser() user: PasswordlessUser,): Promise<PasswordlessUser> {
+  async getUser(@RequestUser() user: PasswordlessUser,): Promise<PasswordlessUser> {
     return this.userService.getUserById(user.id)
   }
 
