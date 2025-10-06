@@ -28,13 +28,12 @@ export class UserService {
     if (existedUser) throw new ConflictException("User already exists");
     const passwordHash = await argon2.hash(user.password);
     const userRole = await this.roleRepository.findOneBy({ name: "user" });
-
     await this.userRepository.save({
       email: user.email,
       passwordHash,
       firstname: user.firstname,
       lastname: user.lastname,
-      roleId: userRole.id
+      role: userRole
     })
   }
 
