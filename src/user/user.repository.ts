@@ -16,6 +16,7 @@ export class UserRepository extends Repository<User> {
         email: true,
         firstname: true,
         lastname: true,
+        role: true,
       },
     });
   }
@@ -29,6 +30,7 @@ export class UserRepository extends Repository<User> {
         firstname: true,
         lastname: true,
         passwordHash: true,
+        role: true,
       },
     });
   }

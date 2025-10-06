@@ -4,11 +4,15 @@ import {User} from "@/user/entities/user.entity";
 import {CreateUser} from "@/user/types/create-user.types";
 import * as argon2 from 'argon2';
 import {PasswordlessUser} from "@/user/types/passwordless-user.types";
+import {Repository} from "typeorm";
+import {Role} from "@/user/entities/role.entity";
+import {InjectRepository} from "@nestjs/typeorm";
 
 @Injectable()
 export class UserService {
   constructor(
     private readonly userRepository: UserRepository,
+    @InjectRepository(Role) private readonly roleRepository: Repository<Role>
   ) {}
 
   async getUserById(id: string): Promise<User> {
@@ -23,11 +27,14 @@ export class UserService {
     const existedUser = await this.userRepository.getUserByEmail(user.email);
     if (existedUser) throw new ConflictException("User already exists");
     const passwordHash = await argon2.hash(user.password);
+    const userRole = await this.roleRepository.findOneBy({ name: "user" });
+
     await this.userRepository.save({
       email: user.email,
       passwordHash,
       firstname: user.firstname,
-      lastname: user.lastname
+      lastname: user.lastname,
+      roleId: userRole.id
     })
   }
 

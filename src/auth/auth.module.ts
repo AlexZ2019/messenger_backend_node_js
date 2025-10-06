@@ -10,12 +10,13 @@ import {TokenService} from "@/auth/services/token.service";
 import {UserRepository} from "@/user/user.repository";
 import {UserService} from "@/user/user.service";
 import {CookiesService} from "@/auth/services/cookies.service";
+import {Role} from "@/user/entities/role.entity";
 
 @Module({
   imports: [
     PassportModule,
     JwtModule,
-    TypeOrmModule.forFeature([RefreshToken]),
+    TypeOrmModule.forFeature([RefreshToken, Role]),
   ],
   providers: [
     AuthService,

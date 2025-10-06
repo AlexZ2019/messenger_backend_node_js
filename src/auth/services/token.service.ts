@@ -8,7 +8,7 @@ import * as argon2 from "argon2";
 import {DateTime} from "luxon";
 import {Tokens} from "@/auth/types/tokens";
 import {PasswordlessUser, PasswordlessUserWithDevice} from "@/user/types/passwordless-user.types";
-import {Cron, CronExpression} from "@nestjs/schedule";
+import {Cron} from "@nestjs/schedule";
 
 @Injectable()
 export class TokenService {
