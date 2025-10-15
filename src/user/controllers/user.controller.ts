@@ -1,7 +1,7 @@
 import {Body, Controller, Delete, Get, Patch, Post, UseGuards} from '@nestjs/common';
 import {ApiCookieAuth, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse} from "@nestjs/swagger";
 import {JwtAccessGuard} from "@/auth/guards/jwt-access.guard";
-import {UserService} from "@/user/user.service";
+import {UserService} from "@/user/services/user.service";
 import {PasswordlessUser} from "@/user/types/passwordless-user.types";
 import {RequestUser} from "@/user/decorators/request.user";
 import {CreateUserSchema} from "@/user/schema/create-user.schema";

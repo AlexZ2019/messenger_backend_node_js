@@ -8,7 +8,7 @@ import {TypeOrmModule} from "@nestjs/typeorm";
 import {RefreshToken} from "@/auth/entities/refresh-token.entity";
 import {TokenService} from "@/auth/services/token.service";
 import {UserRepository} from "@/user/user.repository";
-import {UserService} from "@/user/user.service";
+import {UserService} from "@/user/services/user.service";
 import {CookiesService} from "@/auth/services/cookies.service";
 import {Role} from "@/user/entities/role.entity";
 import {HashService} from "@/hashing/hash.service";
