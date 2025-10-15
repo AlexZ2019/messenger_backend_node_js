@@ -5,12 +5,13 @@ import {Role} from "@/user/entities/role.entity";
 import {UserService} from "@/user/user.service";
 import {UserController} from "@/user/user.controller";
 import {UserRepository} from "@/user/user.repository";
+import {HashService} from "@/hashing/hash.service";
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([User, Role]),
   ],
-  providers: [UserService, UserRepository],
+  providers: [UserService, UserRepository, HashService],
   controllers: [UserController],
   exports: [UserService]
 })

@@ -6,6 +6,7 @@ import {AppConfigModule} from "./config/config.module";
 import {AuthModule} from "./auth/auth.module";
 import {UserModule} from "@/user/user.module";
 import { ScheduleModule } from '@nestjs/schedule';
+import {HashModule} from "@/hashing/hash.module";
 
 @Module({
   imports: [
@@ -24,7 +25,8 @@ import { ScheduleModule } from '@nestjs/schedule';
         },
       }),
     }),
-    UserModule
+    UserModule,
+    HashModule
   ],
 })
 export class AppModule {}

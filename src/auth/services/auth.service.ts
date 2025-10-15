@@ -4,18 +4,21 @@ import {LoginDto} from "@/auth/dto/login.dto";
 import {TokenService} from "@/auth/services/token.service";
 import {UserService} from "@/user/user.service";
 import {Tokens} from "@/auth/types/tokens";
+import {HashService} from "@/hashing/hash.service";
 
 @Injectable()
 export class AuthService {
   constructor(
    private tokenService: TokenService,
    private userService: UserService,
+   private hashService: HashService
   ) {
   }
 
   async validateUser(email: string, password: string) {
     const user = await this.userService.getUserByEmail(email);
-    if (!user || !(await argon2.verify(user.passwordHash, password))) {
+    const isPasswordVerified = await this.hashService.verify(user.passwordHash, password)
+    if (!user || !isPasswordVerified) {
       throw new UnauthorizedException('Invalid credentials');
     }
 

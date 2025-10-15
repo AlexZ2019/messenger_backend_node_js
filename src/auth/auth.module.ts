@@ -11,6 +11,7 @@ import {UserRepository} from "@/user/user.repository";
 import {UserService} from "@/user/user.service";
 import {CookiesService} from "@/auth/services/cookies.service";
 import {Role} from "@/user/entities/role.entity";
+import {HashService} from "@/hashing/hash.service";
 
 @Module({
   imports: [
@@ -24,7 +25,8 @@ import {Role} from "@/user/entities/role.entity";
     TokenService,
     UserRepository,
     UserService,
-    CookiesService
+    CookiesService,
+    HashService
   ],
   controllers: [AuthController],
   exports: [AuthService]
