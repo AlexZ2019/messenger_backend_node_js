@@ -19,11 +19,7 @@ export class HashService {
     return argon2.verify(hash, password);
   }
 
-  hashPhone(phone: string): string {
-    const normalized = phone.replace(/\D/g, '');
-    return crypto
-      .createHmac('sha256', this.phonePepper)
-      .update(normalized)
-      .digest('hex');
+  addPaperForHash(clientHash: string): string {
+    return crypto.createHmac('sha256', this.phonePepper).update(clientHash).digest('hex');
   }
 }

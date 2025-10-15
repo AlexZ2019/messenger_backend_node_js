@@ -33,7 +33,7 @@ export class UserService {
     if (existedUser) throw new ConflictException("User already exists");
     const passwordHash = await this.hashService.hash(user.password);
     const userRole = await this.roleRepository.findOneBy({ name: "user" });
-    const hashUserPhone = this.hashService.hashPhone(user.phone);
+    const hashUserPhone = this.hashService.addPaperForHash(user.phoneHash);
 
     await this.userRepository.save({
       email: user.email,

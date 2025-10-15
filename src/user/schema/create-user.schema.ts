@@ -19,12 +19,14 @@ export const CreateUserSchema = Joi.object({
       'string.max': 'Password cannot be longer than 20 characters',
       'any.required': 'Password is required',
     }),
-  phone: Joi.string()
-    .pattern(/^\+?[1-9]\d{1,14}$/)
+  phoneHash: Joi.string()
+    .length(64)
+    .pattern(/^[0-9a-f]{64}$/i)
     .required()
     .messages({
-      'string.empty': 'Phone cannot be empty',
-      'string.pattern.base': 'Phone must be a valid international phone number',
-      'any.required': 'Phone is required',
+      'string.empty': 'Phone hash cannot be empty',
+      'string.length': 'Phone hash must be 64 characters',
+      'string.pattern.base': 'Phone hash must be a valid SHA256 hex string',
+      'any.required': 'Phone hash is required',
     }),
 });
