@@ -48,15 +48,5 @@ services:
     volumes:
       - "${LOCALSTACK_VOLUME_DIR:-./volume}:/var/lib/localstack"
       - "/var/run/docker.sock:/var/run/docker.sock"
-  temporal:
-    image: temporalio/server:1.22.0
-    entrypoint: ["temporal"]
-    ports:
-      - 18000:7233
-      - 19000:8233
-    command:
-     - server
-     - start-dev
-     - --ip=0.0.0.0
 volumes:
   postgres:
