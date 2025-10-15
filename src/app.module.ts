@@ -9,7 +9,9 @@ import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
-    AppConfigModule.forRoot(),
+    AppConfigModule.forRoot({
+      isGlobal: true,
+    }),
     DatabaseModule.forRoot(),
     ScheduleModule.forRoot(),
     AuthModule,
