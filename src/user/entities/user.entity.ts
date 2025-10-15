@@ -18,6 +18,12 @@ export class User extends BaseEntity {
   @Column()
   passwordHash: string;
 
+  @Column({ unique: true })
+  phoneHash: string;
+
+  @Column({ unique: true })
+  nickname: string;
+
   @OneToMany(() => RefreshToken, (refreshToken) => refreshToken.user)
   refreshTokens: RefreshToken[];
 

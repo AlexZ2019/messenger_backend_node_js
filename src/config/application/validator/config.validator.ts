@@ -15,6 +15,7 @@ const configSchema = Joi.object({
   JWT_TOKEN_TTL: Joi.number().default(60 * 60 * 8),
   REDIS_URL: Joi.string().required(),
   NODE_ENV: Joi.string().required(),
+  PHONE_HASH_SECRET: Joi.string().required().min(10)
 }).unknown(true);
 
 export function validate(

@@ -1,28 +1,6 @@
 import * as Joi from 'joi';
 
 export const CreateUserSchema = Joi.object({
-  firstname: Joi.string()
-    .min(2)
-    .max(50)
-    .required()
-    .messages({
-      'string.empty': 'Firstname cannot be empty',
-      'string.min': 'Firstname must be at least 2 characters',
-      'string.max': 'Firstname cannot be longer than 50 characters',
-      'any.required': 'Firstname is required',
-    }),
-
-  lastname: Joi.string()
-    .min(2)
-    .max(50)
-    .required()
-    .messages({
-      'string.empty': 'Lastname cannot be empty',
-      'string.min': 'Lastname must be at least 2 characters',
-      'string.max': 'Lastname cannot be longer than 50 characters',
-      'any.required': 'Lastname is required',
-    }),
-
   email: Joi.string()
     .email({ tlds: { allow: false } })
     .required()
@@ -31,7 +9,6 @@ export const CreateUserSchema = Joi.object({
       'string.email': 'Email must be valid',
       'any.required': 'Email is required',
     }),
-
   password: Joi.string()
     .min(6)
     .max(20)
@@ -41,5 +18,13 @@ export const CreateUserSchema = Joi.object({
       'string.min': 'Password must be at least 6 characters',
       'string.max': 'Password cannot be longer than 20 characters',
       'any.required': 'Password is required',
+    }),
+  phone: Joi.string()
+    .pattern(/^\+?[1-9]\d{1,14}$/)
+    .required()
+    .messages({
+      'string.empty': 'Phone cannot be empty',
+      'string.pattern.base': 'Phone must be a valid international phone number',
+      'any.required': 'Phone is required',
     }),
 });

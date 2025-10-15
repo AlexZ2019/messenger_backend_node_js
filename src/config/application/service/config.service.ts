@@ -81,6 +81,10 @@ export class AppConfigService extends ConfigService {
     return this.get('RESET_PASSWORD_CALLBACK_URL') as string;
   }
 
+  public getPhoneHashSecret(): string {
+    return this.get<string>('PHONE_HASH_SECRET');
+  }
+
   // public get rollbarConfig(): Rollbar.Configuration {
   //   return {
   //     addErrorContext: true,

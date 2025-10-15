@@ -7,12 +7,15 @@ import {PasswordlessUser} from "@/user/types/passwordless-user.types";
 import {Repository} from "typeorm";
 import {Role} from "@/user/entities/role.entity";
 import {InjectRepository} from "@nestjs/typeorm";
+import * as crypto from 'crypto';
+import {AppConfigService} from "@/config/application/service/config.service";
 
 @Injectable()
 export class UserService {
   constructor(
     private readonly userRepository: UserRepository,
-    @InjectRepository(Role) private readonly roleRepository: Repository<Role>
+    @InjectRepository(Role) private readonly roleRepository: Repository<Role>,
+    private readonly configService: AppConfigService,
   ) {}
 
   async getUserById(id: string): Promise<User> {
@@ -28,12 +31,20 @@ export class UserService {
     if (existedUser) throw new ConflictException("User already exists");
     const passwordHash = await argon2.hash(user.password);
     const userRole = await this.roleRepository.findOneBy({ name: "user" });
+
+    //TODO: create hash service
+    const PEPPER = this.configService.getPhoneHashSecret()
+    const normalized = user.phone.replace(/\D/g, '');
+    const hashUserPhone = crypto
+      .createHmac('sha256', PEPPER)
+      .update(normalized)
+      .digest('hex')
+
     await this.userRepository.save({
       email: user.email,
       passwordHash,
-      firstname: user.firstname,
-      lastname: user.lastname,
-      role: userRole
+      role: userRole,
+      phoneHash: hashUserPhone
     })
   }
 
