@@ -16,7 +16,7 @@ export class AuthService {
 
   async validateUser(email: string, password: string) {
     const user = await this.userService.getUserByEmail(email);
-    const isPasswordVerified = await this.hashService.verify(user.passwordHash, password)
+    const isPasswordVerified = await this.hashService.verify(password, user.passwordHash )
     if (!user || !isPasswordVerified) {
       throw new UnauthorizedException('Invalid credentials');
     }
