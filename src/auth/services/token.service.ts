@@ -61,7 +61,7 @@ export class TokenService {
         id: payload.jti,
         token: hashRefreshToken,
         userId: user.id,
-        deviceId: user.deviceId,
+        deviceId: user.deviceId || uuidv4(),
         userAgent: user.userAgent,
         ip: Array.isArray(user.ip) ? user.ip.join(", ") : user.ip,
         expiresAt: DateTime.now().plus({ days: 7 }).toJSDate(),

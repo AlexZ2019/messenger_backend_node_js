@@ -4,7 +4,6 @@ import {Request, Response} from 'express';
 import {ApiCookieAuth, ApiOperation, ApiResponse, ApiTags} from "@nestjs/swagger";
 import {LoginDto} from "@/auth/dto/login.dto";
 import {TokenService} from "@/auth/services/token.service";
-import {SetCookiesInterceptor} from "@/auth/interceptors/cookies.interceptor";
 import {JwtAccessGuard} from "@/auth/guards/jwt-access.guard";
 import {JwtRefreshGuard} from "@/auth/guards/jwt-refresh.guard";
 import {RequestUser} from "@/user/decorators/request.user";
@@ -14,6 +13,8 @@ import {LoginSchema} from "@/auth/schema/login.schema";
 import {RequestMeta} from "@/auth/decorators/request-meta.decorator";
 import {CustomRequest} from "@/auth/types/request";
 import {CookiesService} from "@/auth/services/cookies.service";
+import {ClientMeta} from "@/auth/types/meta.types";
+import {TokensResponseInterceptor} from "@/auth/interceptors/tokens-response.interceptor";
 
 @ApiTags('auth')
 @Controller('auth')
@@ -29,11 +30,12 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Logged in successfully' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   @ApiResponse({ status: 400, description: 'Bad Request' })
-  @UseInterceptors(SetCookiesInterceptor)
+  @UseInterceptors(TokensResponseInterceptor)
   async login(@Body(new JoiValidationPipe(LoginSchema)) body: LoginDto,
               @Req() req: CustomRequest,
               @RequestMeta() meta: ClientMeta,
   ): Promise<void> {
+    req.meta = meta
     req.tokens = await this.authService.login({
       ...body,
       ...meta
@@ -44,11 +46,12 @@ export class AuthController {
   @ApiOperation({ summary: 'Refresh access token using refresh cookie' })
   @ApiCookieAuth('Refresh')
   @UseGuards(JwtRefreshGuard)
-  @UseInterceptors(SetCookiesInterceptor)
+  @UseInterceptors(TokensResponseInterceptor)
   async refresh(@RequestUser() user: PasswordlessUser,
                 @Req() req: CustomRequest,
                 @RequestMeta() meta: ClientMeta,
   ): Promise<void> {
+    req.meta = meta
     req.tokens = await this.tokenService.checkSessionCountAndSetTokens({
       ...user,
       ...meta
