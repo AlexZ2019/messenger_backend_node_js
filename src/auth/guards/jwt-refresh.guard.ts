@@ -7,6 +7,7 @@ import {JwtService} from "@nestjs/jwt";
 import {UserRepository} from "@/user/user.repository";
 import {Request} from 'express';
 import {HashService} from "@/hashing/hash.service";
+import {AppConfigService} from "@/config/application/service/config.service";
 
 @Injectable()
 export class JwtRefreshGuard implements CanActivate {
@@ -14,7 +15,8 @@ export class JwtRefreshGuard implements CanActivate {
     @InjectRepository(RefreshToken) private readonly tokenRepository: Repository<RefreshToken>,
     private jwtService: JwtService,
     private readonly userRepository: UserRepository,
-    private readonly hashService: HashService
+    private readonly hashService: HashService,
+    private readonly configService: AppConfigService
   ) {}
 
   private extractToken(req: Request): string | null {
@@ -33,7 +35,7 @@ export class JwtRefreshGuard implements CanActivate {
 
     if (!refreshToken) throw new UnauthorizedException('Missing token');
     const payload = this.jwtService.verify(refreshToken, {
-      secret: process.env.JWT_REFRESH_TOKEN_SECRET,
+      secret: this.configService.getRefreshTokenSettings().secret,
     });
 
     const storedRefreshToken = await this.tokenRepository.findOneBy({ id: payload.jti });
