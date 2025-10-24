@@ -1,5 +1,4 @@
 import {Injectable} from "@nestjs/common";
-import {ConfigService} from "@nestjs/config";
 import * as argon2 from 'argon2';
 import * as crypto from 'crypto';
 import {AppConfigService} from "@/config/application/service/config.service";
@@ -12,11 +11,11 @@ export class HashService {
     this.phonePepper = this.configService.getPhoneHashSecret()
   }
 
-  async hash(password: string): Promise<string> {
-    return argon2.hash(password);
+  async hash(string: string): Promise<string> {
+    return argon2.hash(string);
   }
-  async verify(password: string, hash: string): Promise<boolean> {
-    return argon2.verify(hash, password);
+  async verify(string: string, hash: string): Promise<boolean> {
+    return argon2.verify(hash, string);
   }
 
   addPaperForHash(clientHash: string): string {

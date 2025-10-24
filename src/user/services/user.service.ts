@@ -2,12 +2,10 @@ import {ConflictException, Injectable, NotFoundException} from '@nestjs/common';
 import {UserRepository} from "@/user/user.repository";
 import {User} from "@/user/entities/user.entity";
 import {CreateUser} from "@/user/types/create-user.types";
-import * as argon2 from 'argon2';
 import {PasswordlessUser} from "@/user/types/passwordless-user.types";
 import {Repository} from "typeorm";
 import {Role} from "@/user/entities/role.entity";
 import {InjectRepository} from "@nestjs/typeorm";
-import * as crypto from 'crypto';
 import {AppConfigService} from "@/config/application/service/config.service";
 import {HashService} from "@/hashing/hash.service";
 

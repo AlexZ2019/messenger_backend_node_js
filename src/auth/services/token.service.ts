@@ -1,20 +1,21 @@
-import {Injectable, UnauthorizedException} from "@nestjs/common";
+import {Injectable} from "@nestjs/common";
 import {JwtService} from "@nestjs/jwt";
 import {InjectRepository} from "@nestjs/typeorm";
 import {RefreshToken} from "@/auth/entities/refresh-token.entity";
 import {LessThan, Repository} from "typeorm";
 import {v4 as uuidv4} from "uuid";
-import * as argon2 from "argon2";
 import {DateTime} from "luxon";
 import {Tokens} from "@/auth/types/tokens";
 import {PasswordlessUser, PasswordlessUserWithDevice} from "@/user/types/passwordless-user.types";
 import {Cron} from "@nestjs/schedule";
+import {HashService} from "@/hashing/hash.service";
 
 @Injectable()
 export class TokenService {
   constructor(
     private jwtService: JwtService,
-    @InjectRepository(RefreshToken) private readonly tokenRepository: Repository<RefreshToken>
+    @InjectRepository(RefreshToken) private readonly tokenRepository: Repository<RefreshToken>,
+    private readonly hashService: HashService
   ) {
   }
   async generateTokens(user: PasswordlessUser) {
@@ -49,7 +50,7 @@ export class TokenService {
   async checkSessionCountAndSetTokens(user: PasswordlessUserWithDevice): Promise<Tokens> {
     await this.checkSessionCount(user.id);
     const tokens = await this.generateTokens(user);
-    const hashRefreshToken = await argon2.hash(tokens.refreshToken);
+    const hashRefreshToken = await this.hashService.hash(tokens.refreshToken);
     const payload = this.jwtService.verify(tokens.refreshToken, {
       secret: process.env.JWT_REFRESH_TOKEN_SECRET,
     });
@@ -67,7 +68,7 @@ export class TokenService {
         expiresAt: DateTime.now().plus({ days: 7 }).toJSDate(),
       })
       .orUpdate(
-        ['token', 'expiresAt', 'updatedAt'],
+        ['id','token', 'expiresAt', 'updatedAt'],
         ['userId', 'deviceId']
       )
       .execute();
