@@ -3,8 +3,7 @@ type Contact = {
   nickname: string;
   firstname: string;
   lastname: string;
-  localName: string;
-}
+} & LocalContact
 
 type LocalContact = {
   phoneHash: string;

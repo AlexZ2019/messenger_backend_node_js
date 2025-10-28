@@ -5,6 +5,16 @@ import { Seeder } from 'typeorm-extension';
 import { Role } from '@/user/entities/role.entity';
 import * as crypto from 'crypto';
 
+// Простий SHA256 на бекенді
+function sha256(str: string): string {
+  return crypto.createHash('sha256').update(str).digest('hex');
+}
+
+// HMAC з PEPPER
+function addPepper(clientHash: string, pepper: string): string {
+  return crypto.createHmac('sha256', pepper).update(clientHash).digest('hex');
+}
+
 export default class UserSeeder implements Seeder {
   async run(dataSource: DataSource): Promise<void> {
     const userRepository = dataSource.getRepository(User);
@@ -12,37 +22,31 @@ export default class UserSeeder implements Seeder {
 
     const adminRole = await roleRepository.findOne({ where: { name: 'admin' } });
     const userRole = await roleRepository.findOne({ where: { name: 'user' } });
-    const PEPPER = process.env.PHONE_HASH_SECRET
-    const users = [
-      {
-        email: 'admin@example.com',
-        passwordHash: await argon2.hash('Admin123!'),
-        firstname: 'Admin',
-        lastname: 'User',
-        phoneHash: crypto
-          .createHmac('sha256', PEPPER)
-          .update('+380501111111')
-          .digest('hex'),
-        nickname: 'admin_master',
-        role: adminRole,
-      },
-      {
-        email: 'test@example.com',
-        passwordHash: await argon2.hash('Test123!'),
-        firstname: 'Test',
-        lastname: 'User',
-        phoneHash: crypto
-          .createHmac('sha256', PEPPER)
-          .update('+380931234567')
-          .digest('hex'),
-        nickname: 'test_user',
-        role: userRole,
-      },
+    const PEPPER = process.env.PHONE_HASH_SECRET || 'default_pepper';
+
+    const usersData = [
+      { email: 'admin@example.com', password: 'Admin123!', phone: '380501111111', firstname: 'Admin', lastname: 'User', nickname: 'admin_master', role: adminRole },
+      { email: 'test@example.com', password: 'Test123!', phone: '380931234567', firstname: 'Test', lastname: 'User', nickname: 'test_user', role: userRole },
     ];
 
-    await userRepository.upsert(users, {
-      conflictPaths: ['email'],
-    });
+    const users = [];
+
+    for (const u of usersData) {
+      const clientHash = sha256(u.phone); // імітуємо hash з фронтенду
+      const phoneHash = addPepper(clientHash, PEPPER); // додаємо PEPPER на бекенді
+
+      users.push({
+        email: u.email,
+        passwordHash: await argon2.hash(u.password),
+        firstname: u.firstname,
+        lastname: u.lastname,
+        phoneHash,
+        nickname: u.nickname,
+        role: u.role,
+      });
+    }
+
+    await userRepository.upsert(users, { conflictPaths: ['email'] });
 
     console.log('✅ Users seeded successfully');
   }

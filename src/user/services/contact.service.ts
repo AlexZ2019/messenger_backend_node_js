@@ -12,46 +12,45 @@ export class ContactsService {
 
   async findExistingContacts(userId: string, localContacts: LocalContact[]): Promise<Contact[]> {
     const userRepository = this.dataSource.getRepository(User);
-
     const hashedContacts = localContacts.map(lc => this.hashService.addPaperForHash(lc.phoneHash));
-
     const existingUsers = await userRepository.find({
       where: { phoneHash: In(hashedContacts) },
     });
-    if (!existingUsers.length) throw NotFoundException;
-    const queryRunner = this.dataSource.createQueryRunner();
-    await queryRunner.connect();
-    await queryRunner.startTransaction();
-    try {
-      for (const contact of existingUsers) {
-        if (contact.id === userId) continue;
 
-        await queryRunner.manager
-          .createQueryBuilder()
-          .insert()
-          .into('user_contacts')
-          .values({ userId, contactUserId: contact.id })
-          .orIgnore()
-          .execute();
+    if (!existingUsers.length) throw new NotFoundException('No contacts found');
+
+    const valuesToInsert = existingUsers.reduce((acc, u) => {
+      if (u.id !== userId) {
+        acc.push({ userId, contactUserId: u.id });
       }
+      return acc;
+    }, [] as { userId: string; contactUserId: string }[]);
 
-      await queryRunner.commitTransaction();
-    } catch (err) {
-      await queryRunner.rollbackTransaction();
-      throw err;
-    } finally {
-      await queryRunner.release();
+    if (valuesToInsert.length) {
+      await this.dataSource
+        .createQueryBuilder()
+        .insert()
+        .into('user_contacts')
+        .values(valuesToInsert)
+        .orIgnore()
+        .execute();
     }
 
-    return localContacts.map(c => {
-      const foundUser = existingUsers.find(u => u.phoneHash === c.phoneHash)
-      return {
-        id: foundUser.id,
-        firstname: foundUser.firstname,
-        lastname: foundUser.lastname,
-        nickname: foundUser.nickname,
-        localName: c.localName,
+    const phoneHashToUser = new Map(existingUsers.map(u => [u.phoneHash, u]));
+
+    return localContacts.reduce<Contact[]>((acc, c) => {
+      const foundUser = phoneHashToUser.get(this.hashService.addPaperForHash(c.phoneHash));
+      if (foundUser) {
+        acc.push({
+          id: foundUser.id,
+          firstname: foundUser.firstname,
+          lastname: foundUser.lastname,
+          nickname: foundUser.nickname,
+          localName: c.localName,
+          phoneHash: c.phoneHash
+        });
       }
-    })
+      return acc;
+    }, []);
   }
 }
