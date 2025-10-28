@@ -5,12 +5,10 @@ import { Seeder } from 'typeorm-extension';
 import { Role } from '@/user/entities/role.entity';
 import * as crypto from 'crypto';
 
-// Простий SHA256 на бекенді
 function sha256(str: string): string {
   return crypto.createHash('sha256').update(str).digest('hex');
 }
 
-// HMAC з PEPPER
 function addPepper(clientHash: string, pepper: string): string {
   return crypto.createHmac('sha256', pepper).update(clientHash).digest('hex');
 }
@@ -32,8 +30,8 @@ export default class UserSeeder implements Seeder {
     const users = [];
 
     for (const u of usersData) {
-      const clientHash = sha256(u.phone); // імітуємо hash з фронтенду
-      const phoneHash = addPepper(clientHash, PEPPER); // додаємо PEPPER на бекенді
+      const clientHash = sha256(u.phone);
+      const phoneHash = addPepper(clientHash, PEPPER);
 
       users.push({
         email: u.email,
