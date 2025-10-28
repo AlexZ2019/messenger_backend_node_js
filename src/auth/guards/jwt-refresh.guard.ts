@@ -40,7 +40,7 @@ export class JwtRefreshGuard implements CanActivate {
 
     const storedRefreshToken = await this.tokenRepository.findOneBy({ id: payload.jti });
     if (!storedRefreshToken) throw new UnauthorizedException('Invalid token');
-    const isTokenValid = await this.hashService.verify(storedRefreshToken.token, refreshToken);
+    const isTokenValid = await this.hashService.verify(refreshToken, storedRefreshToken.token);
     if (!isTokenValid) {
       await this.tokenRepository.delete({ id: storedRefreshToken.id });
       throw new UnauthorizedException('Invalid token');
