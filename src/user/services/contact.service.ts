@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import {Injectable, NotFoundException} from '@nestjs/common';
 import { DataSource, In } from 'typeorm';
 import { User } from '@/user/entities/user.entity';
 import { HashService } from '@/hashing/hash.service';
@@ -18,7 +18,7 @@ export class ContactsService {
     const existingUsers = await userRepository.find({
       where: { phoneHash: In(hashedContacts) },
     });
-
+    if (!existingUsers.length) throw NotFoundException;
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
