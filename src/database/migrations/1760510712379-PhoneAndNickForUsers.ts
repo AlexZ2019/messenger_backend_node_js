@@ -19,7 +19,6 @@ export class AddPhoneAndNicknameColumns1760510564106 implements MigrationInterfa
             }),
         ]);
 
-        // дозволяємо firstname і lastname бути NULL
         await queryRunner.changeColumn(
           "users",
           "firstname",
