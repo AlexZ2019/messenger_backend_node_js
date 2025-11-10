@@ -1,9 +1,8 @@
-import {Module} from "@nestjs/common";
-import {HashService} from "@/hashing/hash.service";
+import { Module } from '@nestjs/common';
+import { HashService } from '@/hashing/hash.service';
 
 @Module({
   providers: [HashService],
-  exports: [HashService]
+  exports: [HashService],
 })
-
 export class HashModule {}

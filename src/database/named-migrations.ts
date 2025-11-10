@@ -19,7 +19,7 @@ const argv = yargsFactory(hideBin(process.argv))
 
 if (argv['n'] || argv['name']) {
   let fileName = argv['n'] as string | undefined;
-  fileName ||= (argv['name'] as string | undefined);
+  fileName ||= argv['name'] as string | undefined;
   //eslint-disable-next-line
   console.log(
     chalk.blueBright(`Creating a migration with name: ${fileName}`),

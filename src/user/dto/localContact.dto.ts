@@ -11,7 +11,7 @@ export class LocalContactDto {
   @ApiProperty({
     description: 'Local name',
     type: 'string',
-    example: "username"
+    example: 'username',
   })
   localName: string;
 }

@@ -7,7 +7,7 @@ import { validate } from './application/validator/config.validator';
 @Global()
 @Module({})
 export class AppConfigModule implements NestModule {
-  static forRoot(p0: { isGlobal: boolean; }): DynamicModule {
+  static forRoot(p0: { isGlobal: boolean }): DynamicModule {
     return {
       module: AppConfigModule,
       imports: [

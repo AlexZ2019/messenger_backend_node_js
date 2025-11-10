@@ -1,6 +1,6 @@
-import {Injectable} from "@nestjs/common";
-import {DataSource, Repository} from "typeorm";
-import {User} from "@/user/entities/user.entity";
+import { Injectable } from '@nestjs/common';
+import { DataSource, Repository } from 'typeorm';
+import { User } from '@/user/entities/user.entity';
 
 @Injectable()
 export class UserRepository extends Repository<User> {
@@ -10,7 +10,7 @@ export class UserRepository extends Repository<User> {
 
   async getUserById(id: string): Promise<User> {
     return await this.findOne({
-      where: {id},
+      where: { id },
       select: {
         id: true,
         email: true,
@@ -23,7 +23,7 @@ export class UserRepository extends Repository<User> {
 
   async getUserByEmail(email: string): Promise<User> {
     return await this.findOne({
-      where: {email},
+      where: { email },
       select: {
         id: true,
         email: true,
@@ -34,5 +34,4 @@ export class UserRepository extends Repository<User> {
       },
     });
   }
-
 }

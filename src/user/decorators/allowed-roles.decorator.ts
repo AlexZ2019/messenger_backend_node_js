@@ -1,5 +1,5 @@
 import { CustomDecorator, SetMetadata } from '@nestjs/common';
-import {PossibleRoles} from "@/user/entities/role.entity";
+import { PossibleRoles } from '@/user/entities/role.entity';
 
 export const ROLES_KEY = 'allowedRoles';
 

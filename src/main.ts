@@ -1,11 +1,11 @@
 import { NestFactory } from '@nestjs/core';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
-import {AppConfigService} from "./config/application/service/config.service";
-import {setCors} from "./setup/cors";
-import helmet from "helmet";
-import {setupSwagger} from "./setup/swagger";
-import * as cookieParser from "cookie-parser";
+import { AppConfigService } from './config/application/service/config.service';
+import { setCors } from './setup/cors';
+import helmet from 'helmet';
+import { setupSwagger } from './setup/swagger';
+import * as cookieParser from 'cookie-parser';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {

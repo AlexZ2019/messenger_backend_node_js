@@ -1,5 +1,5 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import {ClientMeta} from "@/auth/types/meta.types";
+import { ClientMeta } from '@/auth/types/meta.types';
 
 export const RequestMeta = createParamDecorator(
   (data: unknown, ctx: ExecutionContext): ClientMeta => {

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Response } from 'express';
-import {Tokens} from "@/auth/types/tokens";
+import { Tokens } from '@/auth/types/tokens';
 
 @Injectable()
 export class CookiesService {

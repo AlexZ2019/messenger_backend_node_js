@@ -18,13 +18,40 @@ export default class UserSeeder implements Seeder {
     const userRepository = dataSource.getRepository(User);
     const roleRepository = dataSource.getRepository(Role);
 
-    const adminRole = await roleRepository.findOne({ where: { name: 'admin' } });
+    const adminRole = await roleRepository.findOne({
+      where: { name: 'admin' },
+    });
     const userRole = await roleRepository.findOne({ where: { name: 'user' } });
     const PEPPER = process.env.PHONE_HASH_SECRET || 'default_pepper';
 
     const usersData = [
-      { email: 'admin@example.com', password: 'Admin123!', phone: '380501111111', firstname: 'Admin', lastname: 'User', nickname: 'admin_master', role: adminRole },
-      { email: 'test@example.com', password: 'Test123!', phone: '380931234567', firstname: 'Test', lastname: 'User', nickname: 'test_user', role: userRole },
+      {
+        email: 'admin@example.com',
+        password: 'Admin123!',
+        phone: '380501111111',
+        firstname: 'Admin',
+        lastname: 'User',
+        nickname: 'admin_master',
+        role: adminRole,
+      },
+      {
+        email: 'test@example.com',
+        password: 'Test123!',
+        phone: '380931234567',
+        firstname: 'Test',
+        lastname: 'User',
+        nickname: 'test_user',
+        role: userRole,
+      },
+      {
+        email: 'ashur@gmail.com',
+        password: 'Test123!',
+        phone: '380637134743',
+        firstname: 'Ashur',
+        lastname: '',
+        nickname: 'Sinary',
+        role: userRole,
+      },
     ];
 
     const users = [];

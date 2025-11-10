@@ -9,16 +9,12 @@ export const CreateUserSchema = Joi.object({
       'string.email': 'Email must be valid',
       'any.required': 'Email is required',
     }),
-  password: Joi.string()
-    .min(6)
-    .max(20)
-    .required()
-    .messages({
-      'string.empty': 'Password cannot be empty',
-      'string.min': 'Password must be at least 6 characters',
-      'string.max': 'Password cannot be longer than 20 characters',
-      'any.required': 'Password is required',
-    }),
+  password: Joi.string().min(6).max(20).required().messages({
+    'string.empty': 'Password cannot be empty',
+    'string.min': 'Password must be at least 6 characters',
+    'string.max': 'Password cannot be longer than 20 characters',
+    'any.required': 'Password is required',
+  }),
   phoneHash: Joi.string()
     .length(64)
     .pattern(/^[0-9a-f]{64}$/i)

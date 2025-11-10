@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import {CookiesService} from "@/auth/services/cookies.service";
+import { CookiesService } from '@/auth/services/cookies.service';
 
 @Injectable()
 export class TokensResponseInterceptor implements NestInterceptor {

@@ -1,7 +1,7 @@
-import {CanActivate, ExecutionContext, Injectable} from "@nestjs/common";
-import {Reflector} from "@nestjs/core";
-import {PossibleRoles} from "@/user/entities/role.entity";
-import {ROLES_KEY} from "@/user/decorators/allowed-roles.decorator";
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { PossibleRoles } from '@/user/entities/role.entity';
+import { ROLES_KEY } from '@/user/decorators/allowed-roles.decorator';
 
 @Injectable()
 export class RoleGuard implements CanActivate {
@@ -10,7 +10,7 @@ export class RoleGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const allowedRoles = this.reflector.get<PossibleRoles[]>(
       ROLES_KEY,
-      context.getHandler()
+      context.getHandler(),
     );
 
     if (!allowedRoles || allowedRoles.length === 0) return true;

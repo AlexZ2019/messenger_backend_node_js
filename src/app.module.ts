@@ -1,12 +1,12 @@
-import {Module} from '@nestjs/common';
-import {DatabaseModule} from "./database/database.module";
-import {LoggerModule} from "nestjs-pino";
-import {AppConfigService} from "./config/application/service/config.service";
-import {AppConfigModule} from "./config/config.module";
-import {AuthModule} from "./auth/auth.module";
-import {UserModule} from "@/user/user.module";
+import { Module } from '@nestjs/common';
+import { DatabaseModule } from './database/database.module';
+import { LoggerModule } from 'nestjs-pino';
+import { AppConfigService } from './config/application/service/config.service';
+import { AppConfigModule } from './config/config.module';
+import { AuthModule } from './auth/auth.module';
+import { UserModule } from '@/user/user.module';
 import { ScheduleModule } from '@nestjs/schedule';
-import {HashModule} from "@/hashing/hash.module";
+import { HashModule } from '@/hashing/hash.module';
 import { ChatModule } from './chat/chat.module';
 
 @Module({
@@ -28,7 +28,7 @@ import { ChatModule } from './chat/chat.module';
     }),
     UserModule,
     HashModule,
-    ChatModule
+    ChatModule,
   ],
 })
 export class AppModule {}

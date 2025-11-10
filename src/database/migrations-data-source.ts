@@ -7,7 +7,7 @@ import { seeds } from './seeds';
 dotenv.config({ path: path.resolve(__dirname + '../../../.env') });
 
 export const dataSourceOptions: DataSourceOptions & SeederOptions = {
-  type: 'postgres',  
+  type: 'postgres',
   host: process.env.POSTGRES_HOST,
   port: parseInt(process.env.POSTGRES_PORT || '5432'),
   username: process.env.POSTGRES_USER,

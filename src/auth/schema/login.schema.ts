@@ -10,14 +10,10 @@ export const LoginSchema = Joi.object({
       'any.required': 'Email is required',
     }),
 
-  password: Joi.string()
-    .min(6)
-    .max(20)
-    .required()
-    .messages({
-      'string.empty': 'Password cannot be empty',
-      'string.min': 'Password must be at least 6 characters',
-      'string.max': 'Password cannot be longer than 20 characters',
-      'any.required': 'Password is required',
-    }),
+  password: Joi.string().min(6).max(20).required().messages({
+    'string.empty': 'Password cannot be empty',
+    'string.min': 'Password must be at least 6 characters',
+    'string.max': 'Password cannot be longer than 20 characters',
+    'any.required': 'Password is required',
+  }),
 });

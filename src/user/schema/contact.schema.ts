@@ -13,15 +13,11 @@ export const UploadContactsSchema = Joi.array()
           'string.pattern.base': 'phoneHash має бути валідним хешем',
           'any.required': 'phoneHash є обов’язковим',
         }),
-      localName: Joi.string()
-        .trim()
-        .max(100)
-        .allow('', null)
-        .messages({
-          'string.base': 'localName має бути рядком',
-          'string.max': 'localName не може перевищувати 100 символів',
-        }),
-    })
+      localName: Joi.string().trim().max(100).allow('', null).messages({
+        'string.base': 'localName має бути рядком',
+        'string.max': 'localName не може перевищувати 100 символів',
+      }),
+    }),
   )
   .min(1)
   .required()

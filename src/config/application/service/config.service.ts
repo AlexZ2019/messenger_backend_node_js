@@ -1,10 +1,10 @@
 // import Rollbar from 'rollbar';
 // import {Algorithm} from 'jsonwebtoken';
-import {ConfigService} from '@nestjs/config';
-import {Injectable} from '@nestjs/common';
-import {SeederConstructor} from 'typeorm-extension';
-import {TypeOrmModuleOptions} from '@nestjs/typeorm';
-import {seeds} from "../../../database/seeds";
+import { ConfigService } from '@nestjs/config';
+import { Injectable } from '@nestjs/common';
+import { SeederConstructor } from 'typeorm-extension';
+import { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { seeds } from '../../../database/seeds';
 
 // import {prodSeeds} from '../../../core/database/seeds';
 
@@ -120,8 +120,10 @@ export class AppConfigService extends ConfigService {
       host: this.get('POSTGRES_HOST'),
       port: this.get('POSTGRES_PORT'),
       url: this.get('DATABASE_URL'),
-      entities: [ 'dist/**/*.entity.js' ],
-      migrations: [__dirname + '/../../../dist/**/database/migrations/*.{js,ts}'],
+      entities: ['dist/**/*.entity.js'],
+      migrations: [
+        __dirname + '/../../../dist/**/database/migrations/*.{js,ts}',
+      ],
       migrationsTableName: 'typeorm_migrations',
       seeds,
       database: this.get('POSTGRES_DB_NAME'),

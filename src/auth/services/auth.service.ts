@@ -1,22 +1,24 @@
-import {Injectable, UnauthorizedException} from '@nestjs/common';
-import {LoginDto} from "@/auth/dto/login.dto";
-import {TokenService} from "@/auth/services/token.service";
-import {UserService} from "@/user/services/user.service";
-import {Tokens} from "@/auth/types/tokens";
-import {HashService} from "@/hashing/hash.service";
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { LoginDto } from '@/auth/dto/login.dto';
+import { TokenService } from '@/auth/services/token.service';
+import { UserService } from '@/user/services/user.service';
+import { Tokens } from '@/auth/types/tokens';
+import { HashService } from '@/hashing/hash.service';
 
 @Injectable()
 export class AuthService {
   constructor(
-   private tokenService: TokenService,
-   private userService: UserService,
-   private hashService: HashService
-  ) {
-  }
+    private tokenService: TokenService,
+    private userService: UserService,
+    private hashService: HashService,
+  ) {}
 
   async validateUser(email: string, password: string) {
     const user = await this.userService.getUserByEmail(email);
-    const isPasswordVerified = await this.hashService.verify(password, user.passwordHash )
+    const isPasswordVerified = await this.hashService.verify(
+      password,
+      user.passwordHash,
+    );
     if (!user || !isPasswordVerified) {
       throw new UnauthorizedException('Invalid credentials');
     }
@@ -32,7 +34,7 @@ export class AuthService {
       ...user,
       userAgent: body.userAgent,
       deviceId: body.deviceId,
-      ip: body.ip
+      ip: body.ip,
     });
   }
 }

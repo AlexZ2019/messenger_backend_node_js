@@ -1,45 +1,51 @@
-import { MigrationInterface, QueryRunner, Table, TableColumn, TableForeignKey } from "typeorm";
+import {
+  MigrationInterface,
+  QueryRunner,
+  Table,
+  TableColumn,
+  TableForeignKey,
+} from 'typeorm';
 
 export class Roles1759744606590 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.createTable(
       new Table({
-        name: "roles",
+        name: 'roles',
         columns: [
           {
-            name: "id",
-            type: "uuid",
+            name: 'id',
+            type: 'uuid',
             isPrimary: true,
-            generationStrategy: "uuid",
-            default: "uuid_generate_v4()",
+            generationStrategy: 'uuid',
+            default: 'uuid_generate_v4()',
           },
           {
-            name: "name",
-            type: "varchar",
+            name: 'name',
+            type: 'varchar',
             isUnique: true,
           },
         ],
       }),
-      true
+      true,
     );
 
     await queryRunner.addColumn(
-      "users",
+      'users',
       new TableColumn({
-        name: "roleId",
-        type: "uuid",
+        name: 'roleId',
+        type: 'uuid',
         isNullable: true,
-      })
+      }),
     );
 
     await queryRunner.createForeignKey(
-      "users",
+      'users',
       new TableForeignKey({
-        columnNames: ["roleId"],
-        referencedTableName: "roles",
-        referencedColumnNames: ["id"],
-        onDelete: "SET NULL",
-      })
+        columnNames: ['roleId'],
+        referencedTableName: 'roles',
+        referencedColumnNames: ['id'],
+        onDelete: 'SET NULL',
+      }),
     );
 
     await queryRunner.query(`
@@ -48,13 +54,15 @@ export class Roles1759744606590 implements MigrationInterface {
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    const table = await queryRunner.getTable("users");
-    const foreignKey = table.foreignKeys.find(fk => fk.columnNames.includes("roleId"));
+    const table = await queryRunner.getTable('users');
+    const foreignKey = table.foreignKeys.find((fk) =>
+      fk.columnNames.includes('roleId'),
+    );
     if (foreignKey) {
-      await queryRunner.dropForeignKey("users", foreignKey);
+      await queryRunner.dropForeignKey('users', foreignKey);
     }
 
-    await queryRunner.dropColumn("users", "roleId");
-    await queryRunner.dropTable("roles");
+    await queryRunner.dropColumn('users', 'roleId');
+    await queryRunner.dropTable('roles');
   }
 }

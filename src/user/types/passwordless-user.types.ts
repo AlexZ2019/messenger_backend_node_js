@@ -1,12 +1,8 @@
-import {User} from "@/user/entities/user.entity";
-
+import { User } from '@/user/entities/user.entity';
 
 export type PasswordlessUser = Pick<
   User,
-  | 'id'
-  | 'email'
-  | 'firstname'
-  | 'lastname'
+  'id' | 'email' | 'firstname' | 'lastname'
 >;
 
 export type PasswordlessUserWithDevice = PasswordlessUser & {

@@ -1,4 +1,4 @@
-import {Injectable, NotFoundException} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, In } from 'typeorm';
 import { User } from '@/user/entities/user.entity';
 import { HashService } from '@/hashing/hash.service';
@@ -10,9 +10,14 @@ export class ContactsService {
     private hashService: HashService,
   ) {}
 
-  async findExistingContacts(userId: string, localContacts: LocalContact[]): Promise<Contact[]> {
+  async findExistingContacts(
+    userId: string,
+    localContacts: LocalContact[],
+  ): Promise<Contact[]> {
     const userRepository = this.dataSource.getRepository(User);
-    const hashedContacts = localContacts.map(lc => this.hashService.addPaperForHash(lc.phoneHash));
+    const hashedContacts = localContacts.map((lc) =>
+      this.hashService.addPaperForHash(lc.phoneHash),
+    );
     const existingUsers = await userRepository.find({
       where: { phoneHash: In(hashedContacts) },
     });
@@ -36,10 +41,12 @@ export class ContactsService {
         .execute();
     }
 
-    const phoneHashToUser = new Map(existingUsers.map(u => [u.phoneHash, u]));
+    const phoneHashToUser = new Map(existingUsers.map((u) => [u.phoneHash, u]));
 
     return localContacts.reduce<Contact[]>((acc, c) => {
-      const foundUser = phoneHashToUser.get(this.hashService.addPaperForHash(c.phoneHash));
+      const foundUser = phoneHashToUser.get(
+        this.hashService.addPaperForHash(c.phoneHash),
+      );
       if (foundUser) {
         acc.push({
           id: foundUser.id,
@@ -47,7 +54,7 @@ export class ContactsService {
           lastname: foundUser.lastname,
           nickname: foundUser.nickname,
           localName: c.localName,
-          phoneHash: c.phoneHash
+          phoneHash: c.phoneHash,
         });
       }
       return acc;

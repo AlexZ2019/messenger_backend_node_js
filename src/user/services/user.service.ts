@@ -1,13 +1,17 @@
-import {ConflictException, Injectable, NotFoundException} from '@nestjs/common';
-import {UserRepository} from "@/user/user.repository";
-import {User} from "@/user/entities/user.entity";
-import {CreateUser} from "@/user/types/create-user.types";
-import {PasswordlessUser} from "@/user/types/passwordless-user.types";
-import {Repository} from "typeorm";
-import {Role} from "@/user/entities/role.entity";
-import {InjectRepository} from "@nestjs/typeorm";
-import {AppConfigService} from "@/config/application/service/config.service";
-import {HashService} from "@/hashing/hash.service";
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { UserRepository } from '@/user/user.repository';
+import { User } from '@/user/entities/user.entity';
+import { CreateUser } from '@/user/types/create-user.types';
+import { PasswordlessUser } from '@/user/types/passwordless-user.types';
+import { Repository } from 'typeorm';
+import { Role } from '@/user/entities/role.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { AppConfigService } from '@/config/application/service/config.service';
+import { HashService } from '@/hashing/hash.service';
 
 @Injectable()
 export class UserService {
@@ -15,41 +19,41 @@ export class UserService {
     private readonly userRepository: UserRepository,
     @InjectRepository(Role) private readonly roleRepository: Repository<Role>,
     private readonly configService: AppConfigService,
-    private readonly hashService: HashService
+    private readonly hashService: HashService,
   ) {}
 
   async getUserById(id: string): Promise<User> {
-    return this.userRepository.getUserById(id)
+    return this.userRepository.getUserById(id);
   }
 
   async getUserByEmail(email: string): Promise<User> {
-    return this.userRepository.getUserByEmail(email)
+    return this.userRepository.getUserByEmail(email);
   }
 
   async createUser(user: CreateUser): Promise<void> {
     const existedUser = await this.userRepository.getUserByEmail(user.email);
-    if (existedUser) throw new ConflictException("User already exists");
+    if (existedUser) throw new ConflictException('User already exists');
     const passwordHash = await this.hashService.hash(user.password);
-    const userRole = await this.roleRepository.findOneBy({ name: "user" });
+    const userRole = await this.roleRepository.findOneBy({ name: 'user' });
     const hashUserPhone = this.hashService.addPaperForHash(user.phoneHash);
 
     await this.userRepository.save({
       email: user.email,
       passwordHash,
       role: userRole,
-      phoneHash: hashUserPhone
-    })
+      phoneHash: hashUserPhone,
+    });
   }
 
   async updateUser(user: PasswordlessUser): Promise<void> {
     const existedUser = await this.userRepository.getUserById(user.id);
-    if (!existedUser) throw new NotFoundException("User does not exists");
+    if (!existedUser) throw new NotFoundException('User does not exists');
     await this.userRepository.update({ id: existedUser.id }, user);
   }
 
   async deleteUser(id: string): Promise<void> {
     const existedUser = await this.userRepository.getUserById(id);
-    if (!existedUser) throw new NotFoundException("User does not exists");
+    if (!existedUser) throw new NotFoundException('User does not exists');
     await this.userRepository.delete({ id: existedUser.id });
   }
 }

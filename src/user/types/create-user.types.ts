@@ -1,5 +1,5 @@
 export type CreateUser = {
-  email: string,
-  password: string,
-  phoneHash: string
-}
+  email: string;
+  password: string;
+  phoneHash: string;
+};
