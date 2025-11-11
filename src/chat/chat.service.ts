@@ -10,13 +10,13 @@ export class ChatService {
   ) {}
 
   async getOrCreateChat(userA: string, userB: string): Promise<Chat> {
-    const [user1Id, user2Id] = [userA, userB].sort();
+    const [user1_id, user2_id] = [userA, userB].sort();
 
     let chat = await this.chatRepository.findOne({
-      where: { user1Id, user2Id },
+      where: { user1_id, user2_id },
     });
     if (!chat) {
-      chat = this.chatRepository.create({ user1Id, user2Id });
+      chat = this.chatRepository.create({ user1_id, user2_id });
       await this.chatRepository.save(chat);
     }
 

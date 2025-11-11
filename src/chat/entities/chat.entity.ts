@@ -7,17 +7,17 @@ import {
 } from 'typeorm';
 
 @Entity('chats')
-@Unique(['user1Id', 'user2Id'])
+@Unique(['user1_id', 'user2_id'])
 export class Chat {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
   @Column()
-  user1Id: string;
+  user1_id: string;
 
   @Column()
-  user2Id: string;
+  user2_id: string;
 
   @CreateDateColumn({ type: 'timestamptz' })
-  createdAt: Date;
+  created_at: Date;
 }
