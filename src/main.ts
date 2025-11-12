@@ -1,33 +1,20 @@
 import { NestFactory } from '@nestjs/core';
-import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
-import { AppConfigService } from './config/application/service/config.service';
-import { setCors } from './setup/cors';
+import { IoAdapter } from '@nestjs/platform-socket.io';
 import helmet from 'helmet';
-import { setupSwagger } from './setup/swagger';
 import * as cookieParser from 'cookie-parser';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    bufferLogs: true,
-  });
-  const logger = app.get(Logger);
-  app.useLogger(logger);
-  const configService = app.get(AppConfigService);
-  app.use(cookieParser(configService.getCookieSecret));
+  const app = await NestFactory.create(AppModule);
+  app.use(cookieParser());
+  app.use(helmet());
+  app.setGlobalPrefix('api');
 
-  app.setGlobalPrefix('api/');
-  // applyGlobalFilters(app, configService);
+  // WebSocket adapter
+  app.useWebSocketAdapter(new IoAdapter(app));
 
-  setCors(app, configService);
-  app.use(helmet({}));
-  if (!configService.isProduction) {
-    setupSwagger(app);
-  }
-
-  const env = configService.nodeEnv();
-
-  const port = configService.getAppPort();
+  const port = 3001;
   await app.listen(port);
+  console.log(`🚀 Server running on http://localhost:${port}`);
 }
 bootstrap();

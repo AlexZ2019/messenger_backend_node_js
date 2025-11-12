@@ -19,7 +19,7 @@ export class ChatService {
       chat = this.chatRepository.create({ user1_id, user2_id });
       await this.chatRepository.save(chat);
     }
-
+    console.log('chat', chat);
     return chat;
   }
 }
