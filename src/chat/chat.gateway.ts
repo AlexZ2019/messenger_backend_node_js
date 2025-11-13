@@ -25,9 +25,8 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer() server: Server;
   private readonly logger = new Logger(ChatGateway.name);
 
-  // Зберігаємо повідомлення (для продакшена краще база)
-  private chatsMessages = new Map<string, Message[]>(); // chatId => messages
-  private userSockets = new Map<string, Socket>();      // userId => socket
+  private chatsMessages = new Map<string, Message[]>();
+  private userSockets = new Map<string, Socket>();
 
   async handleConnection(client: Socket) {
     this.logger.log(`🟢 Client connected: ${client.id}`);
@@ -36,7 +35,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   async handleDisconnect(client: Socket) {
     this.logger.log(`🔴 Client disconnected: ${client.id}`);
-    // видаляємо користувача з map
     for (const [userId, socket] of this.userSockets.entries()) {
       if (socket.id === client.id) {
         this.userSockets.delete(userId);
@@ -45,7 +43,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
   }
 
-  // Реєструємо користувача на сервері
   @SubscribeMessage('register')
   registerUser(
     @MessageBody() data: { userId: string },
@@ -54,7 +51,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     if (!data.userId) return;
     this.userSockets.set(data.userId, client);
 
-    // Надсилаємо останні повідомлення з усіх чатів цього користувача
     for (const [chatId, messages] of this.chatsMessages.entries()) {
       const messagesForUser = messages.filter(msg => msg.senderId !== data.userId);
       if (messagesForUser.length) {
