@@ -2,7 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { LoginDto } from '@/auth/dto/login.dto';
 import { TokenService } from '@/auth/services/token.service';
 import { UserService } from '@/user/services/user.service';
-import { Tokens } from '@/auth/types/tokens';
+import { TokensTypes } from '@/auth/types/tokens.types';
 import { HashService } from '@/hashing/hash.service';
 
 @Injectable()
@@ -27,7 +27,7 @@ export class AuthService {
     return result;
   }
 
-  async login(body: LoginDto): Promise<Tokens> {
+  async login(body: LoginDto): Promise<TokensTypes> {
     const user = await this.validateUser(body.email, body.password);
 
     return this.tokenService.checkSessionCountAndSetTokens({

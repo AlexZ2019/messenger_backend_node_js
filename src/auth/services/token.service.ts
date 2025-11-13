@@ -5,7 +5,7 @@ import { RefreshToken } from '@/auth/entities/refresh-token.entity';
 import { LessThan, Repository } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import { DateTime } from 'luxon';
-import { Tokens } from '@/auth/types/tokens';
+import { TokensTypes } from '@/auth/types/tokens.types';
 import {
   PasswordlessUser,
   PasswordlessUserWithDevice,
@@ -58,7 +58,7 @@ export class TokenService {
 
   async checkSessionCountAndSetTokens(
     user: PasswordlessUserWithDevice,
-  ): Promise<Tokens> {
+  ): Promise<TokensTypes> {
     await this.checkSessionCount(user.id);
     const tokens = await this.generateTokens(user);
     const hashRefreshToken = await this.hashService.hash(tokens.refreshToken);

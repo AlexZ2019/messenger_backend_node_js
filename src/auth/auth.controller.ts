@@ -25,7 +25,7 @@ import { PasswordlessUser } from '@/user/types/passwordless-user.types';
 import { JoiValidationPipe } from '@/common/pipes/joi-validation.pipe';
 import { LoginSchema } from '@/auth/schema/login.schema';
 import { RequestMeta } from '@/auth/decorators/request-meta.decorator';
-import { CustomRequest } from '@/auth/types/request';
+import { CustomRequest } from '@/auth/types/request.types';
 import { CookiesService } from '@/auth/services/cookies.service';
 import { ClientMeta } from '@/auth/types/meta.types';
 import { TokensResponseInterceptor } from '@/auth/interceptors/tokens-response.interceptor';

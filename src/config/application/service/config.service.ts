@@ -134,4 +134,15 @@ export class AppConfigService extends ConfigService {
       logging: this.isDevelopment() ? ['error'] : ['error'],
     };
   }
+
+  getRedisConfig() {
+    return {
+      host: process.env.REDIS_HOST || 'localhost',
+      port: process.env.REDIS_PORT
+        ? parseInt(process.env.REDIS_PORT, 10)
+        : 6379,
+      username: process.env.REDIS_USERNAME || undefined,
+      password: process.env.REDIS_PASSWORD || undefined,
+    };
+  }
 }

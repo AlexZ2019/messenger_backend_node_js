@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { Response } from 'express';
-import { Tokens } from '@/auth/types/tokens';
+import { TokensTypes } from '@/auth/types/tokens.types';
 
 @Injectable()
 export class CookiesService {
-  setAuthCookies(res: Response, tokens: Tokens) {
+  setAuthCookies(res: Response, tokens: TokensTypes) {
     res.cookie('Authentication', tokens.accessToken, {
       httpOnly: true,
       secure: true,

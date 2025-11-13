@@ -13,7 +13,10 @@ const configSchema = Joi.object({
   JWT_REFRESH_TOKEN_TTL: Joi.number().default(60 * 60 * 8),
   JWT_REFRESH_TOKEN_SECRET: Joi.string().required(),
   JWT_TOKEN_TTL: Joi.number().default(60 * 60 * 8),
-  REDIS_URL: Joi.string().required(),
+  REDIS_HOST: Joi.string().required(),
+  REDIS_PORT: Joi.string().required(),
+  REDIS_USERNAME: Joi.string().required(),
+  REDIS_PASSWORD: Joi.string().required(),
   NODE_ENV: Joi.string().required(),
   PHONE_HASH_SECRET: Joi.string().required().min(10),
 }).unknown(true);

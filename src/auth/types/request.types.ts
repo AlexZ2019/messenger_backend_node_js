@@ -1,7 +1,7 @@
-import { Tokens } from '@/auth/types/tokens';
+import { TokensTypes } from '@/auth/types/tokens.types';
 import { ClientMeta } from '@/auth/types/meta.types';
 
 export interface CustomRequest extends Request {
-  tokens: Tokens;
+  tokens: TokensTypes;
   meta: ClientMeta;
 }
