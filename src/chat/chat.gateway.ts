@@ -9,88 +9,71 @@ import {
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { Logger } from '@nestjs/common';
+import { CacheService } from '@/cache/cache.service';
 
 interface Message {
+  id: string;
   chatId: string;
   senderId: string;
   text: string;
+  receiverId: string;
   createdAt: string;
 }
 
-@WebSocketGateway({
-  cors: { origin: '*' },
-  path: '/chat',
-})
+@WebSocketGateway({ cors: { origin: '*' }, path: '/chat' })
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer() server: Server;
   private readonly logger = new Logger(ChatGateway.name);
-
-  private chatsMessages = new Map<string, Message[]>();
   private userSockets = new Map<string, Socket>();
 
+  constructor(private readonly cacheService: CacheService) {}
+
   async handleConnection(client: Socket) {
-    this.logger.log(`🟢 Client connected: ${client.id}`);
+    this.logger.log(`Client connected: ${client.id}`);
     client.emit('connection', { status: 'connected', clientId: client.id });
   }
 
   async handleDisconnect(client: Socket) {
-    this.logger.log(`🔴 Client disconnected: ${client.id}`);
     for (const [userId, socket] of this.userSockets.entries()) {
       if (socket.id === client.id) {
         this.userSockets.delete(userId);
         break;
       }
     }
+    this.logger.log(`Client disconnected: ${client.id}`);
   }
 
   @SubscribeMessage('register')
-  registerUser(
+  async registerUser(
     @MessageBody() data: { userId: string },
     @ConnectedSocket() client: Socket,
   ) {
     if (!data.userId) return;
     this.userSockets.set(data.userId, client);
 
-    for (const [chatId, messages] of this.chatsMessages.entries()) {
-      const messagesForUser = messages.filter(msg => msg.senderId !== data.userId);
-      if (messagesForUser.length) {
-        client.emit('messageHistory', { chatId, messages: messagesForUser });
-      }
+    const undelivered: Message[] =
+      (await this.cacheService.get(`undelivered:${data.userId}`)) || [];
+    console.log('undelivered', undelivered);
+    for (const msg of undelivered) {
+      client.emit('message', msg);
     }
-  }
-
-  @SubscribeMessage('joinChat')
-  joinChat(
-    @MessageBody() data: { chatId: string },
-    @ConnectedSocket() client: Socket,
-  ) {
-    if (!data.chatId) return { status: 'error', message: 'No chatId' };
-    client.join(data.chatId);
-
-    const messages = this.chatsMessages.get(data.chatId) || [];
-    client.emit('messageHistory', { chatId: data.chatId, messages });
-
-    this.logger.log(`Client ${client.id} joined chat ${data.chatId}`);
-    return { status: 'success', chatId: data.chatId };
+    if (undelivered.length) {
+      await this.cacheService.del(`undelivered:${data.userId}`);
+    }
   }
 
   @SubscribeMessage('sendMessage')
-  sendMessage(@MessageBody() data: Message) {
-    if (!data.chatId) return { status: 'error', message: 'No chatId' };
+  async sendMessage(@MessageBody() data: Message) {
+    const receiverSocket = this.userSockets.get(data.receiverId);
 
-    const messages = this.chatsMessages.get(data.chatId) || [];
-    messages.push(data);
-    this.chatsMessages.set(data.chatId, messages);
-
-    this.logger.log(`Message to chat ${data.chatId}`, {
-      from: data.senderId,
-      text: data.text,
-    });
-
-    for (const socket of this.userSockets.values()) {
-      socket.emit('message', data);
+    if (receiverSocket) {
+      receiverSocket.emit('message', data);
+    } else {
+      const key = `undelivered:${data.receiverId}`;
+      const prev: Message[] = (await this.cacheService.get(key)) || [];
+      prev.push(data);
+      await this.cacheService.set(key, prev);
     }
-
     return { status: 'delivered', chatId: data.chatId };
   }
 }
